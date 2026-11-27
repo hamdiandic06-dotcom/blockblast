@@ -56,8 +56,17 @@
       overflow: hidden;
       background-color: var(--bg-main);
       color: var(--text-main);
-      touch-action: none;
+      touch-action: manipulation;
       transition: background-color 0.65s ease, color 0.35s ease;
+    }
+
+    button {
+      touch-action: manipulation;
+      pointer-events: auto;
+    }
+
+    .board-stage, .tray-row, .tray-slot {
+      touch-action: none;
     }
 
     .stat-pill, .board-frame, .tray-row, .cell {
@@ -617,7 +626,7 @@
         </button>
       </div>
 
-      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.5</div>
+      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.6</div>
     </div>
   </div>
 
@@ -748,7 +757,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.0.5';
+    const APP_VERSION = 'v1.0.6';
 
     // =========================================================================
     // 0. App Icon & Physical Service Worker Registration (PWABuilder Ready)
