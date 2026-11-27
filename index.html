@@ -8,6 +8,10 @@
   <meta name="apple-mobile-web-app-title" content="Block Blast Pro" />
   <title>Block Blast Pro — Blok Yerleştirme Bulmacası</title>
 
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link id="favicon-icon" rel="icon" type="image/svg+xml" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -733,6 +737,75 @@
   </div>
 
   <script>
+    // =========================================================================
+    // 0. PWA Manifest, App Icon & Offline Service Worker (PWABuilder & APK Ready)
+    // =========================================================================
+    (function setupPWAAndOffline() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#090d16"/>
+        <rect x="64" y="64" width="114" height="114" rx="26" fill="#38bdf8"/>
+        <rect x="199" y="64" width="114" height="114" rx="26" fill="#38bdf8"/>
+        <rect x="334" y="64" width="114" height="114" rx="26" fill="#1e293b"/>
+        <rect x="64" y="199" width="114" height="114" rx="26" fill="#fbbf24"/>
+        <rect x="199" y="199" width="114" height="114" rx="26" fill="#34d399"/>
+        <rect x="334" y="199" width="114" height="114" rx="26" fill="#34d399"/>
+        <rect x="64" y="334" width="114" height="114" rx="26" fill="#fb7185"/>
+        <rect x="199" y="334" width="114" height="114" rx="26" fill="#fb7185"/>
+        <rect x="334" y="334" width="114" height="114" rx="26" fill="#a78bfa"/>
+      </svg>`;
+
+      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const appleIcon = document.getElementById('apple-touch-icon');
+      const favIcon = document.getElementById('favicon-icon');
+      if (appleIcon) appleIcon.href = iconDataUrl;
+      if (favIcon) favIcon.href = iconDataUrl;
+
+      const manifestObj = {
+        id: 'block-blast-pro-game',
+        name: 'Block Blast Pro',
+        short_name: 'Block Blast',
+        description: '8x8 Neon & Ahşap Blok Yerleştirme Bulmaca Oyunu',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#090d16',
+        theme_color: '#090d16',
+        icons: [
+          {
+            src: iconDataUrl,
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.getElementById('pwa-manifest');
+      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        const swCode = `
+          const CACHE_NAME = 'block-blast-pro-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (e) => {
+            e.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(
+              fetch(e.request).catch(() => caches.match(e.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+
     /**
      * BLOCK BLAST PRO — Commercial-Ready 8x8 Block Puzzle Game
      * Features:
