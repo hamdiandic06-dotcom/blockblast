@@ -559,6 +559,15 @@
       background: linear-gradient(135deg, #f59e0b, #d97706);
       box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
     }
+
+    .app-version-tag {
+      margin-top: 16px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
   </style>
 </head>
 <body>
@@ -607,6 +616,8 @@
           <span id="lblMenuMoreGames">Diğer Oyunlar</span>
         </button>
       </div>
+
+      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.4</div>
     </div>
   </div>
 
@@ -737,6 +748,8 @@
   </div>
 
   <script>
+    const APP_VERSION = 'v1.0.4';
+
     // =========================================================================
     // 0. App Icon & Physical Service Worker Registration (PWABuilder Ready)
     // =========================================================================
@@ -853,14 +866,13 @@
         super: 'SÜPER!',
         milestoneTitle: 'PUAN AŞAMASI!',
         milestoneSub: 'YENİ ATMOSFER AÇILDI',
+        versionPrefix: 'Sürüm',
       },
       en: {
 // ... existing code ... -->
-        combo: 'COMBO',
-        great: 'AWESOME!',
-        super: 'SUPER!',
         milestoneTitle: 'SCORE MILESTONE!',
         milestoneSub: 'NEW ATMOSPHERE UNLOCKED',
+        versionPrefix: 'Version',
       },
     };
 
@@ -1502,6 +1514,8 @@
       document.getElementById('restartModalSub').textContent = t.restartSub;
       document.getElementById('confirmRestartYesBtn').textContent = t.restartYes;
       document.getElementById('confirmRestartNoBtn').textContent = t.restartNo;
+      const verEl = document.getElementById('appVersionLabel');
+      if (verEl) verEl.textContent = `${t.versionPrefix} ${APP_VERSION}`;
     }
 
     function playSimulatedRewardedAd(onRewardEarned) {
