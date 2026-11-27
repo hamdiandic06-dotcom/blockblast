@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Block Blast Pro" />
+  <title>Block Blast Pro — Blok Yerleştirme Bulmacası</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-panel: #111827;
+      --bg-board: #0f172a;
+      --cell-empty: #1e293b;
+      --cell-border: rgba(255, 255, 255, 0.06);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-gold: #fbbf24;
+    }
+
+    body.theme-wood {
+      --bg-main: #2c1a12;
+      --bg-panel: #3e251a;
+      --bg-board: #23140e;
+      --cell-empty: #4a2e20;
+      --cell-border: rgba(255, 235, 205, 0.08);
+      --text-main: #fef3c7;
+      --text-muted: #d6b899;
+      --accent: #f59e0b;
+      --accent-gold: #fde047;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      touch-action: none;
+      transition: background-color 0.65s ease, color 0.35s ease;
+    }
+
+    .stat-pill, .board-frame, .tray-row, .cell {
+      transition: background-color 0.65s ease, border-color 0.65s ease, transform 0.12s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Top HUD */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .score-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--cell-border);
+      border-radius: 14px;
+      padding: 6px 12px;
+      min-width: 84px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .stat-val.best {
+      color: var(--accent-gold);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--cell-border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Board Wrapper */
+    .board-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-frame {
+      position: relative;
+      width: min(100%, 46vh, 380px);
+      aspect-ratio: 1 / 1;
+      background: var(--bg-board);
+      border-radius: 20px;
+      padding: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .grid-8x8 {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      gap: 4px;
+    }
+
+    .cell {
+      border-radius: 7px;
+      background: var(--cell-empty);
+      border: 1px solid var(--cell-border);
+      position: relative;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .cell.filled {
+      border: none;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.38), inset 0 -3px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .cell.ghost-valid {
+      opacity: 0.45;
+      transform: scale(0.94);
+    }
+
+    .cell.will-clear {
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.9), inset 0 0 0 2px #fde047 !important;
+      filter: brightness(1.38);
+      transform: scale(1.04);
+      z-index: 4;
+    }
+
+    .cell.clear-anim {
+      animation: cellPop 0.32s ease-out forwards;
+    }
+
+    @keyframes cellPop {
+      0% { transform: scale(1); filter: brightness(1.8); }
+      50% { transform: scale(1.16); filter: brightness(2.2); }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Floating Combo Text */
+    .combo-banner {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      font-size: 28px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .combo-banner.show {
+      animation: comboFloat 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes comboFloat {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+      25% { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
+      80% { opacity: 1; transform: translate(-50%, -80%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -105%) scale(0.95); }
+    }
+
+    /* Piece Tray & Rewarded Powerup */
+    .tray-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tray-row {
+      background: var(--bg-panel);
+      border: 1px solid var(--cell-border);
+      border-radius: 18px;
+      padding: 8px 6px;
+      height: 104px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      justify-items: center;
+    }
+
+    .tray-slot {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .tray-slot.dragging {
+      opacity: 0.22;
+      transform: scale(0.9);
+    }
+
+    .tray-slot.unplayable {
+      opacity: 0.42;
+    }
+
+    .mini-grid {
+      display: grid;
+      gap: 2px;
+    }
+
+    .mini-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+
+    .mini-cell.on {
+      box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.4), inset 0 -2px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Dragged Floating Piece */
+    #dragLayer {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      display: none;
+      transform: translate(-50%, -115%);
+    }
+
+    .drag-grid {
+      display: grid;
+      gap: 4px;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Rewarded Ad Booster & AdMob Banner Slot */
+    .booster-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .reward-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35);
+      transition: transform 0.1s ease;
+    }
+
+    .reward-btn:active {
+      transform: scale(0.97);
+    }
+
+    .admob-banner-slot {
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* Modals (Game Over & Rewarded Ad Simulation) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 7, 18, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 6px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin: 0 0 16px;
+    }
+
+    .modal-score-box {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 8px;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .ad-progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .ad-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      transition: width 0.1s linear;
+    }
+
+    /* Start / Home Menu Screen */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: radial-gradient(circle at top, #172554 0%, var(--bg-main) 68%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    body.theme-wood .start-screen {
+      background: radial-gradient(circle at top, #5c3422 0%, var(--bg-main) 68%);
+    }
+
+    .start-screen.hidden {
+      display: none;
+    }
+
+    .start-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-logo-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin: 0;
+      background: linear-gradient(135deg, #38bdf8, #fbbf24, #fb7185);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .game-logo-sub {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .mini-hero-art {
+      width: 132px;
+      height: 132px;
+      margin: 18px 0 20px;
+      border-radius: 26px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .menu-btn-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 16px;
+      border: none;
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.96);
+    }
+
+    .menu-btn.classic {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .menu-btn.adventure {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .menu-btn.more-games {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <!-- Start / Home Menu Screen -->
+  <div id="startScreen" class="start-screen">
+    <div class="start-card">
+      <div style="width: 100%; display: flex; justify-content: flex-end; margin-bottom: 4px;">
+        <button id="startLangBtn" class="icon-btn" type="button" style="height: 32px; font-size: 11px;">TR</button>
+      </div>
+
+      <h1 class="game-logo-title">BLOCK BLAST PRO</h1>
+      <div id="startSubTitle" class="game-logo-sub">NEON &amp; AHŞAP BULMACA</div>
+
+      <!-- Compact Mini Game Artwork SVG -->
+      <div class="mini-hero-art">
+        <svg viewBox="0 0 120 120" width="98" height="98" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="8" width="104" height="104" rx="18" fill="#0f172a" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+          <!-- Mini 3x3 colorful block illustration -->
+          <rect x="18" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
+          <rect x="48" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
+          <rect x="78" y="18" width="24" height="24" rx="6" fill="#1e293b"/>
+
+          <rect x="18" y="48" width="24" height="24" rx="6" fill="#fbbf24"/>
+          <rect x="48" y="48" width="24" height="24" rx="6" fill="#34d399"/>
+          <rect x="78" y="48" width="24" height="24" rx="6" fill="#34d399"/>
+
+          <rect x="18" y="78" width="24" height="24" rx="6" fill="#fb7185"/>
+          <rect x="48" y="78" width="24" height="24" rx="6" fill="#fb7185"/>
+          <rect x="78" y="78" width="24" height="24" rx="6" fill="#a78bfa"/>
+        </svg>
+      </div>
+
+      <div class="menu-btn-stack">
+        <button id="btnModeClassic" class="menu-btn classic" type="button">
+          <span>🎮</span>
+          <span id="lblMenuClassic">Klasik</span>
+        </button>
+
+        <button id="btnModeAdventure" class="menu-btn adventure" type="button">
+          <span>🗺️</span>
+          <span id="lblMenuAdventure">Macera (Bölümler)</span>
+        </button>
+
+        <button id="btnModeMoreGames" class="menu-btn more-games" type="button">
+          <span>🚀</span>
+          <span id="lblMenuMoreGames">Diğer Oyunlar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Score & Controls -->
+    <header class="top-bar">
+      <div class="score-group">
+        <div class="stat-pill">
+          <div id="lblScore" class="stat-label">SKOR</div>
+          <div id="scoreVal" class="stat-val">0</div>
+        </div>
+        <div class="stat-pill">
+          <div id="lblBest" class="stat-label">REKOR</div>
+          <div id="bestVal" class="stat-val best">0</div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="homeBtn" class="icon-btn" type="button" title="Ana Menü">🏠</button>
+        <button id="langBtn" class="icon-btn" type="button" title="Dil / Language">TR</button>
+        <button id="themeBtn" class="icon-btn" type="button" title="Tema Değiştir">🪵</button>
+        <button id="soundBtn" class="icon-btn" type="button" title="Ses">🔊</button>
+        <button id="restartBtn" class="icon-btn" type="button" title="Yeniden Başla">↻</button>
+      </div>
+    </header>
+
+    <!-- 8x8 Board Stage -->
+    <main class="board-stage">
+      <div id="boardFrame" class="board-frame">
+        <div id="boardGrid" class="grid-8x8"></div>
+        <canvas id="fxCanvas"></canvas>
+        <div id="comboBanner" class="combo-banner">COMBO x2!</div>
+      </div>
+    </main>
+
+    <!-- Bottom Tray & Commercial AdMob Hooks -->
+    <section class="tray-section">
+      <div id="trayRow" class="tray-row">
+        <div class="tray-slot" data-slot="0"></div>
+        <div class="tray-slot" data-slot="1"></div>
+        <div class="tray-slot" data-slot="2"></div>
+      </div>
+
+      <div class="booster-bar">
+        <button id="rerollRewardBtn" class="reward-btn" type="button">
+          <span>🎬</span>
+          <span id="lblReroll">Reklam İzle: Blokları Yenile</span>
+        </button>
+      </div>
+
+      <!-- AdMob Banner Placeholder Ready for Google Play Integration -->
+      <div id="adBannerSlot" class="admob-banner-slot">
+        AD PLACEHOLDER • GOOGLE ADMOB BANNER (320x50)
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Drag Preview -->
+  <div id="dragLayer"></div>
+
+  <!-- Game Over Modal with Rewarded Revive -->
+  <div id="gameOverModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="font-size: 38px; margin-bottom: 6px;">🧩</div>
+      <h2 id="goTitle" class="modal-title">Hamle Kalmadı!</h2>
+      <p id="goSub" class="modal-sub">Rekorunu kırmak için merkez alanı temizleyip devam edebilirsin.</p>
+
+      <div class="modal-score-box">
+        <div>
+          <div id="goLblScore" class="stat-label">SKORUN</div>
+          <div id="goFinalScore" class="stat-val">0</div>
+        </div>
+        <div>
+          <div id="goLblBest" class="stat-label">EN İYİ</div>
+          <div id="goFinalBest" class="stat-val best">0</div>
+        </div>
+      </div>
+
+      <button id="reviveRewardBtn" class="primary-btn" type="button">
+        🎬 Reklam İzle &amp; Devam Et (4x4 Temizle)
+      </button>
+      <button id="playAgainBtn" class="secondary-btn" type="button">
+        Yeni Oyun Başlat
+      </button>
+    </div>
+  </div>
+
+  <!-- Simulated Rewarded Ad Modal (Ready to swap with AdMob Rewarded SDK) -->
+  <div id="rewardAdModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="font-size: 34px; margin-bottom: 6px;">📺</div>
+      <h3 id="adModalTitle" class="modal-title" style="font-size: 18px;">Ödüllü Reklam Oynatılıyor</h3>
+      <p id="adModalSub" class="modal-sub">Google Play AdMob ödül doğrulaması tamamlanıyor...</p>
+      <div class="ad-progress-track">
+        <div id="adProgressFill" class="ad-progress-fill"></div>
+      </div>
+      <div id="adCountdownText" style="font-size: 12px; font-weight: 800; color: var(--accent);">3 sn...</div>
+    </div>
+  </div>
+
+  <!-- Restart Confirmation Modal -->
+  <div id="restartConfirmModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="font-size: 34px; margin-bottom: 6px;">🔄</div>
+      <h3 id="restartModalTitle" class="modal-title" style="font-size: 19px;">Oyunu Yeniden Başlat?</h3>
+      <p id="restartModalSub" class="modal-sub">Mevcut ilerlemen ve bu turdaki skorun sıfırlanacak.</p>
+      <button id="confirmRestartYesBtn" class="primary-btn" type="button" style="background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);">
+        Evet, Yeniden Başlat
+      </button>
+      <button id="confirmRestartNoBtn" class="secondary-btn" type="button">
+        Vazgeç
+      </button>
+    </div>
+  </div>
+
+  <!-- Coming Soon Modal (For Adventure / Levels & More Games) -->
+  <div id="comingSoonModal" class="modal-backdrop" style="z-index: 100;">
+    <div class="modal-card">
+      <div id="comingSoonIcon" style="font-size: 40px; margin-bottom: 8px;">🗺️</div>
+      <h3 id="comingSoonTitle" class="modal-title" style="font-size: 20px;">Macera (Bölümler)</h3>
+      <p id="comingSoonSub" class="modal-sub" style="margin-bottom: 18px;">
+        Bu bölüm çok yakında yeni güncelleme ile eklenecek!
+      </p>
+      <button id="closeComingSoonBtn" class="primary-btn" type="button" style="margin-bottom: 0;">
+        Tamam
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BLOCK BLAST PRO — Commercial-Ready 8x8 Block Puzzle Game
+     * Features:
+     * - Smooth touch & mouse drag-and-drop with valid-drop shadow preview
+     * - Multi-row & multi-column simultaneous clearing + Combo multiplier
+     * - Bilingual (TR / EN) & Dual Theme (Neon / Wood)
+     * - AdMob-ready Rewarded Ad hooks (Reroll Tray & Center Clear Revive)
+     * - Procedural Web Audio sound effects & particle explosions
+     */
+
+    const GRID_SIZE = 8;
+    const STORAGE_BEST_KEY = 'block_blast_pro_best_v1';
+
+    const BLOCK_COLORS = [
+      { id: 'cyan', bg: 'linear-gradient(135deg, #38bdf8, #0284c7)', flat: '#38bdf8' },
+      { id: 'emerald', bg: 'linear-gradient(135deg, #34d399, #059669)', flat: '#34d399' },
+      { id: 'amber', bg: 'linear-gradient(135deg, #fbbf24, #d97706)', flat: '#fbbf24' },
+      { id: 'rose', bg: 'linear-gradient(135deg, #fb7185, #e11d48)', flat: '#fb7185' },
+      { id: 'violet', bg: 'linear-gradient(135deg, #a78bfa, #7c3aed)', flat: '#a78bfa' },
+      { id: 'orange', bg: 'linear-gradient(135deg, #fb923c, #ea580c)', flat: '#fb923c' },
+    ];
+
+    const WOOD_COLORS = [
+      { id: 'w1', bg: 'linear-gradient(135deg, #eab308, #a16207)', flat: '#eab308' },
+      { id: 'w2', bg: 'linear-gradient(135deg, #f97316, #9a3412)', flat: '#f97316' },
+      { id: 'w3', bg: 'linear-gradient(135deg, #d97706, #78350f)', flat: '#d97706' },
+      { id: 'w4', bg: 'linear-gradient(135deg, #84cc16, #3f6212)', flat: '#84cc16' },
+      { id: 'w5', bg: 'linear-gradient(135deg, #f59e0b, #b45309)', flat: '#f59e0b' },
+      { id: 'w6', bg: 'linear-gradient(135deg, #fb7185, #9f1239)', flat: '#fb7185' },
+    ];
+
+    const PIECE_SHAPES = [
+      [[1]],
+      [[1, 1]],
+      [[1], [1]],
+      [[1, 1, 1]],
+      [[1], [1], [1]],
+      [[1, 1, 1, 1]],
+      [[1], [1], [1], [1]],
+      [[1, 1, 1, 1, 1]],
+      [[1], [1], [1], [1], [1]],
+      [[1, 1], [1, 1]],
+      [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+      [[1, 0], [1, 1]],
+      [[0, 1], [1, 1]],
+      [[1, 1], [1, 0]],
+      [[1, 1], [0, 1]],
+      [[1, 0, 0], [1, 0, 0], [1, 1, 1]],
+      [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
+      [[1, 1, 1], [1, 0, 0], [1, 0, 0]],
+      [[1, 1, 1], [0, 0, 1], [0, 0, 1]],
+      [[1, 1, 1], [0, 1, 0]],
+      [[0, 1, 0], [1, 1, 1]],
+      [[1, 1, 0], [0, 1, 1]],
+      [[0, 1, 1], [1, 1, 0]],
+    ];
+
+    const I18N = {
+      tr: {
+        startSub: 'NEON & AHŞAP BULMACA',
+        menuClassic: 'Klasik',
+        menuAdventure: 'Macera (Bölümler)',
+        menuMoreGames: 'Diğer Oyunlar',
+        comingSoonTitleAdv: 'Macera — Bölümler',
+        comingSoonSubAdv: 'Özel görevli seviyeler çok yakında eklenecek!',
+        comingSoonTitleMore: 'Diğer Oyunlar',
+        comingSoonSubMore: 'Yeni oyunlarımız çok yakında burada yer alacak!',
+        comingSoonOk: 'Tamam',
+        score: 'SKOR',
+        best: 'REKOR',
+        reroll: 'Reklam İzle: Blokları Yenile',
+        goTitle: 'Hamle Kalmadı!',
+        goSub: 'Rekorunu kırmak için merkez alanı temizleyip devam edebilirsin.',
+        goScore: 'SKORUN',
+        goBest: 'EN İYİ',
+        revive: '🎬 Reklam İzle & Devam Et (4x4 Temizle)',
+        playAgain: 'Yeni Oyun Başlat',
+        adTitle: 'Ödüllü Reklam Oynatılıyor',
+        adSub: 'Google Play AdMob ödül doğrulaması tamamlanıyor...',
+        restartTitle: 'Oyunu Yeniden Başlat?',
+        restartSub: 'Mevcut ilerlemen ve bu turdaki skorun sıfırlanacak.',
+        restartYes: 'Evet, Yeniden Başlat',
+        restartNo: 'Vazgeç',
+        combo: 'COMBO',
+        great: 'HARİKA!',
+        super: 'SÜPER!',
+        milestoneTitle: 'PUAN AŞAMASI!',
+        milestoneSub: 'YENİ ATMOSFER AÇILDI',
+      },
+      en: {
+// ... existing code ... -->
+        combo: 'COMBO',
+        great: 'AWESOME!',
+        super: 'SUPER!',
+        milestoneTitle: 'SCORE MILESTONE!',
+        milestoneSub: 'NEW ATMOSPHERE UNLOCKED',
+      },
+    };
+
+    const SCORE_MILESTONE_THEMES = [
+      {
+        nameTr: 'Gece Mavisi',
+        nameEn: 'Midnight Blue',
+        bgMain: '#090d16',
+        bgPanel: '#111827',
+        bgBoard: '#0f172a',
+        cellEmpty: '#1e293b',
+        accent: '#38bdf8',
+      },
+      {
+        nameTr: 'Kozmik Mor',
+        nameEn: 'Cosmic Violet',
+        bgMain: '#140b24',
+        bgPanel: '#1e1236',
+        bgBoard: '#180e2b',
+        cellEmpty: '#2d1c4d',
+        accent: '#c084fc',
+      },
+      {
+        nameTr: 'Zümrüt Vaha',
+        nameEn: 'Emerald Oasis',
+        bgMain: '#061a14',
+        bgPanel: '#0d2b22',
+        bgBoard: '#09221b',
+        cellEmpty: '#153e32',
+        accent: '#34d399',
+      },
+      {
+        nameTr: 'Kızıl Süpernova',
+        nameEn: 'Crimson Supernova',
+        bgMain: '#1f0912',
+        bgPanel: '#33101e',
+        bgBoard: '#290c18',
+        cellEmpty: '#47182b',
+        accent: '#fb7185',
+      },
+      {
+        nameTr: 'Altın İmparatorluk',
+        nameEn: 'Golden Empire',
+        bgMain: '#1c1507',
+        bgPanel: '#2e230d',
+        bgBoard: '#241b09',
+        cellEmpty: '#3f3014',
+        accent: '#fbbf24',
+      },
+      {
+        nameTr: 'Derin Okyanus',
+        nameEn: 'Deep Ocean',
+        bgMain: '#061824',
+        bgPanel: '#0c283b',
+        bgBoard: '#081f2e',
+        cellEmpty: '#133b54',
+        accent: '#22d3ee',
+      },
+    ];
+
+    const state = {
+      grid: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)),
+      tray: [null, null, null],
+      score: 0,
+      best: Number(localStorage.getItem(STORAGE_BEST_KEY) || 0),
+      combo: 0,
+      milestoneTier: 0,
+      lang: 'tr',
+      theme: 'neon',
+      soundOn: true,
+      reviveUsed: false,
+      dragging: null,
+    };
+
+    // =========================================================================
+    // 2. Web Audio Procedural Sound Effects
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.06, delay = 0) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function sfxPick() { playTone(520, 0.05, 'triangle', 0.05); }
+    function sfxPlace() { playTone(310, 0.08, 'sine', 0.07); }
+    function sfxClear(lines) {
+      const base = 440 + Math.min(lines, 4) * 60;
+      playTone(base, 0.14, 'triangle', 0.08, 0);
+      playTone(base * 1.25, 0.16, 'triangle', 0.08, 0.06);
+      playTone(base * 1.5, 0.22, 'sine', 0.09, 0.12);
+    }
+    function sfxGameOver() {
+      playTone(300, 0.18, 'sawtooth', 0.05, 0);
+      playTone(230, 0.28, 'sawtooth', 0.05, 0.16);
+    }
+    function sfxMilestone() {
+      playTone(523.25, 0.14, 'triangle', 0.09, 0);
+      playTone(659.25, 0.14, 'triangle', 0.09, 0.09);
+      playTone(783.99, 0.16, 'triangle', 0.09, 0.18);
+      playTone(1046.5, 0.34, 'sine', 0.11, 0.27);
+    }
+
+    function applyMilestonePalette(tier, celebrate = false) {
+      const root = document.documentElement;
+      if (state.theme === 'wood') {
+        root.style.removeProperty('--bg-main');
+        root.style.removeProperty('--bg-panel');
+        root.style.removeProperty('--bg-board');
+        root.style.removeProperty('--cell-empty');
+        root.style.removeProperty('--accent');
+      } else {
+        const pal = SCORE_MILESTONE_THEMES[tier % SCORE_MILESTONE_THEMES.length];
+        root.style.setProperty('--bg-main', pal.bgMain);
+        root.style.setProperty('--bg-panel', pal.bgPanel);
+        root.style.setProperty('--bg-board', pal.bgBoard);
+        root.style.setProperty('--cell-empty', pal.cellEmpty);
+        root.style.setProperty('--accent', pal.accent);
+      }
+
+      if (celebrate && tier > 0) {
+        const milestoneScore = tier * 2000;
+        const pal = SCORE_MILESTONE_THEMES[tier % SCORE_MILESTONE_THEMES.length];
+        const t = I18N[state.lang];
+        const stageName = state.lang === 'tr' ? pal.nameTr : pal.nameEn;
+
+        sfxMilestone();
+        showComboBanner(`✨ ${milestoneScore} ${t.milestoneTitle} (${stageName})`);
+
+        // Celebration confetti burst across the board
+        for (let i = 0; i < 14; i++) {
+          const rr = Math.floor(Math.random() * GRID_SIZE);
+          const cc = Math.floor(Math.random() * GRID_SIZE);
+          spawnCellParticles(rr, cc, pal.accent);
+        }
+      }
+    }
+
+    function renderTray() {
+      const slots = document.querySelectorAll('.tray-slot');
+      slots.forEach((slotEl, idx) => {
+        slotEl.innerHTML = '';
+        slotEl.classList.remove('dragging', 'unplayable');
+        const piece = state.tray[idx];
+        if (!piece) return;
+
+        if (!canPieceFitAnywhere(piece)) {
+          slotEl.classList.add('unplayable');
+        }
+
+        const rows = piece.matrix.length;
+        const cols = piece.matrix[0].length;
+        const miniGrid = document.createElement('div');
+        miniGrid.className = 'mini-grid';
+        miniGrid.style.gridTemplateColumns = `repeat(${cols}, 14px)`;
+        miniGrid.style.gridTemplateRows = `repeat(${rows}, 14px)`;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'mini-cell';
+            if (piece.matrix[r][c]) {
+              cell.classList.add('on');
+              cell.style.background = piece.color.bg;
+            }
+            miniGrid.appendChild(cell);
+          }
+        }
+        slotEl.appendChild(miniGrid);
+      });
+    }
+
+    // =========================================================================
+    // 5. Drag & Drop Interaction (Mouse & Touch)
+    // =========================================================================
+    const dragLayer = document.getElementById('dragLayer');
+
+    function buildDragPreview(piece) {
+      if (!dragLayer) return;
+      const frame = document.getElementById('boardFrame');
+      const cellSize = frame ? Math.floor((frame.clientWidth - 16 - 28) / GRID_SIZE) : 38;
+      const rows = piece.matrix.length;
+      const cols = piece.matrix[0].length;
+
+      dragLayer.innerHTML = '';
+      const grid = document.createElement('div');
+      grid.className = 'drag-grid';
+      grid.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+      grid.style.gridTemplateRows = `repeat(${rows}, ${cellSize}px)`;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = document.createElement('div');
+          cell.style.borderRadius = '7px';
+          if (piece.matrix[r][c]) {
+            cell.style.background = piece.color.bg;
+            cell.style.boxShadow = 'inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -3px 4px rgba(0,0,0,0.35)';
+          }
+          grid.appendChild(cell);
+        }
+      }
+      dragLayer.appendChild(grid);
+      dragLayer.style.display = 'block';
+    }
+
+    function updateDragPosition(clientX, clientY) {
+      if (!state.dragging || !dragLayer) return;
+      dragLayer.style.left = `${clientX}px`;
+      dragLayer.style.top = `${clientY}px`;
+
+      const boardGrid = document.getElementById('boardGrid');
+      if (!boardGrid) return;
+      const rect = boardGrid.getBoundingClientRect();
+      const cellSpan = rect.width / GRID_SIZE;
+
+      const dragRect = dragLayer.getBoundingClientRect();
+      const topLeftX = dragRect.left + cellSpan * 0.5;
+      const topLeftY = dragRect.top + cellSpan * 0.5;
+
+      const col = Math.round((topLeftX - rect.left) / cellSpan - 0.5);
+      const row = Math.round((topLeftY - rect.top) / cellSpan - 0.5);
+
+      if (canPlacePiece(state.dragging.piece, row, col)) {
+        state.dragging.hoverR = row;
+        state.dragging.hoverC = col;
+      } else {
+        state.dragging.hoverR = null;
+        state.dragging.hoverC = null;
+      }
+      renderBoard();
+    }
+
+    // =========================================================================
+    // 3. Particle Effects Canvas
+    // =========================================================================
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+    let particles = [];
+
+    function resizeFxCanvas() {
+      const frame = document.getElementById('boardFrame');
+      if (!frame || !fxCanvas) return;
+      fxCanvas.width = frame.clientWidth;
+      fxCanvas.height = frame.clientHeight;
+    }
+
+    function spawnCellParticles(r, c, colorHex) {
+      if (!fxCanvas) return;
+      const cellW = fxCanvas.width / GRID_SIZE;
+      const cellH = fxCanvas.height / GRID_SIZE;
+      const cx = (c + 0.5) * cellW;
+      const cy = (r + 0.5) * cellH;
+
+      for (let i = 0; i < 8; i++) {
+        const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
+        const speed = 1.5 + Math.random() * 3.5;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 3 + Math.random() * 3.5,
+          color: colorHex || '#38bdf8',
+          life: 1,
+        });
+      }
+    }
+
+    function animateParticles() {
+      if (fxCtx && fxCanvas) {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        particles = particles.filter((p) => p.life > 0.03);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.life *= 0.91;
+          fxCtx.globalAlpha = p.life;
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          fxCtx.fill();
+        });
+        fxCtx.globalAlpha = 1;
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    // =========================================================================
+    // 4. Core Board Rules, Line Clear Prediction & Rendering
+    // =========================================================================
+    function getPalette() {
+      return state.theme === 'wood' ? WOOD_COLORS : BLOCK_COLORS;
+    }
+
+    function createRandomPiece() {
+      const matrix = PIECE_SHAPES[Math.floor(Math.random() * PIECE_SHAPES.length)];
+      const pal = getPalette();
+      const color = pal[Math.floor(Math.random() * pal.length)];
+      return { matrix, color };
+    }
+
+    function refillTray() {
+      state.tray = [createRandomPiece(), createRandomPiece(), createRandomPiece()];
+      renderTray();
+      checkGameOver();
+    }
+
+    function canPlacePiece(piece, startR, startC) {
+      if (!piece) return false;
+      const rows = piece.matrix.length;
+      const cols = piece.matrix[0].length;
+      if (startR < 0 || startC < 0 || startR + rows > GRID_SIZE || startC + cols > GRID_SIZE) {
+        return false;
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (piece.matrix[r][c] && state.grid[startR + r][startC + c] !== null) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    function canPieceFitAnywhere(piece) {
+      if (!piece) return false;
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (canPlacePiece(piece, r, c)) return true;
+        }
+      }
+      return false;
+    }
+
+    function getPredictedClears(piece, startR, startC) {
+      const clearRows = new Set();
+      const clearCols = new Set();
+      if (!piece || startR === null || startC === null) {
+        return { clearRows, clearCols };
+      }
+
+      const tempGrid = state.grid.map((row) => [...row]);
+      for (let r = 0; r < piece.matrix.length; r++) {
+        for (let c = 0; c < piece.matrix[0].length; c++) {
+          if (piece.matrix[r][c]) {
+            tempGrid[startR + r][startC + c] = piece.color;
+          }
+        }
+      }
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        if (tempGrid[r].every((cell) => cell !== null)) clearRows.add(r);
+      }
+      for (let c = 0; c < GRID_SIZE; c++) {
+        let full = true;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (tempGrid[r][c] === null) {
+            full = false;
+            break;
+          }
+        }
+        if (full) clearCols.add(c);
+      }
+      return { clearRows, clearCols };
+    }
+
+    function showComboBanner(text) {
+      const banner = document.getElementById('comboBanner');
+      if (!banner) return;
+      banner.textContent = text;
+      banner.classList.remove('show');
+      void banner.offsetWidth;
+      banner.classList.add('show');
+    }
+
+    function placePieceOnBoard(slotIndex, startR, startC) {
+      const piece = state.tray[slotIndex];
+      if (!canPlacePiece(piece, startR, startC)) {
+        renderBoard();
+        return;
+      }
+
+      let placedCells = 0;
+      for (let r = 0; r < piece.matrix.length; r++) {
+        for (let c = 0; c < piece.matrix[0].length; c++) {
+          if (piece.matrix[r][c]) {
+            state.grid[startR + r][startC + c] = piece.color;
+            placedCells++;
+          }
+        }
+      }
+
+      state.tray[slotIndex] = null;
+      state.score += placedCells * 10;
+      sfxPlace();
+
+      const fullRows = [];
+      const fullCols = [];
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        if (state.grid[r].every((cell) => cell !== null)) fullRows.push(r);
+      }
+      for (let c = 0; c < GRID_SIZE; c++) {
+        let colFull = true;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (state.grid[r][c] === null) {
+            colFull = false;
+            break;
+          }
+        }
+        if (colFull) fullCols.push(c);
+      }
+
+      const linesCleared = fullRows.length + fullCols.length;
+      if (linesCleared > 0) {
+        state.combo += 1;
+        const clearedCoords = new Set();
+
+        fullRows.forEach((r) => {
+          for (let c = 0; c < GRID_SIZE; c++) clearedCoords.add(`${r},${c}`);
+        });
+        fullCols.forEach((c) => {
+          for (let r = 0; r < GRID_SIZE; r++) clearedCoords.add(`${r},${c}`);
+        });
+
+        clearedCoords.forEach((key) => {
+          const [rr, cc] = key.split(',').map(Number);
+          const cellObj = state.grid[rr][cc];
+          if (cellObj) spawnCellParticles(rr, cc, cellObj.flat);
+          state.grid[rr][cc] = null;
+        });
+
+        const lineBonus = linesCleared * 120 * state.combo;
+        state.score += lineBonus;
+        sfxClear(linesCleared);
+
+        const t = I18N[state.lang];
+        if (state.combo > 1) {
+          showComboBanner(`${t.combo} x${state.combo}! +${lineBonus}`);
+        } else if (linesCleared >= 2) {
+          showComboBanner(`${t.super} +${lineBonus}`);
+        } else {
+          showComboBanner(`${t.great} +${lineBonus}`);
+        }
+      } else {
+        state.combo = 0;
+      }
+
+      updateScoreHUD();
+      renderBoard();
+
+      if (state.tray.every((p) => p === null)) {
+        refillTray();
+      } else {
+        renderTray();
+        checkGameOver();
+      }
+    }
+
+    function checkGameOver() {
+      const remaining = state.tray.filter(Boolean);
+      if (remaining.length === 0) return;
+      const anyCanFit = remaining.some((piece) => canPieceFitAnywhere(piece));
+      if (!anyCanFit) {
+        sfxGameOver();
+        document.getElementById('goFinalScore').textContent = state.score;
+        document.getElementById('goFinalBest').textContent = state.best;
+        document.getElementById('reviveRewardBtn').style.display = state.reviveUsed ? 'none' : 'block';
+        document.getElementById('gameOverModal').classList.add('open');
+      }
+    }
+
+    function renderBoard() {
+      const boardGrid = document.getElementById('boardGrid');
+      if (!boardGrid) return;
+      boardGrid.innerHTML = '';
+
+      const drag = state.dragging;
+      const ghostSet = new Set();
+      let ghostColor = null;
+
+      if (drag && drag.hoverR !== null && drag.hoverC !== null) {
+        ghostColor = drag.piece.color;
+        for (let r = 0; r < drag.piece.matrix.length; r++) {
+          for (let c = 0; c < drag.piece.matrix[0].length; c++) {
+            if (drag.piece.matrix[r][c]) {
+              ghostSet.add(`${drag.hoverR + r},${drag.hoverC + c}`);
+            }
+          }
+        }
+      }
+
+      const { clearRows, clearCols } = drag
+        ? getPredictedClears(drag.piece, drag.hoverR, drag.hoverC)
+        : { clearRows: new Set(), clearCols: new Set() };
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          const filledColor = state.grid[r][c];
+          const isGhost = ghostSet.has(`${r},${c}`);
+
+          if (filledColor) {
+            cell.classList.add('filled');
+            cell.style.background = filledColor.bg;
+          } else if (isGhost && ghostColor) {
+            cell.classList.add('filled', 'ghost-valid');
+            cell.style.background = ghostColor.bg;
+          }
+
+          if (clearRows.has(r) || clearCols.has(c)) {
+            cell.classList.add('will-clear');
+            if (!filledColor && !isGhost && ghostColor) {
+              cell.style.background = ghostColor.bg;
+              cell.style.opacity = '0.55';
+            }
+          }
+
+          boardGrid.appendChild(cell);
+        }
+      }
+    }
+
+    function updateScoreHUD() {
+      document.getElementById('scoreVal').textContent = state.score;
+      if (state.score > state.best) {
+        state.best = state.score;
+        localStorage.setItem(STORAGE_BEST_KEY, String(state.best));
+      }
+      document.getElementById('bestVal').textContent = state.best;
+
+      const newTier = Math.floor(state.score / 2000);
+      if (newTier > state.milestoneTier) {
+        state.milestoneTier = newTier;
+        applyMilestonePalette(newTier, true);
+      }
+    }
+
+    function endDrag() {
+      if (!state.dragging) return;
+      const { slotIndex, hoverR, hoverC } = state.dragging;
+      state.dragging = null;
+      if (dragLayer) dragLayer.style.display = 'none';
+
+      document.querySelectorAll('.tray-slot').forEach((s) => s.classList.remove('dragging'));
+
+      if (hoverR !== null && hoverC !== null) {
+        placePieceOnBoard(slotIndex, hoverR, hoverC);
+      } else {
+        renderBoard();
+      }
+    }
+
+    document.querySelectorAll('.tray-slot').forEach((slotEl) => {
+      const startSlotDrag = (clientX, clientY) => {
+        const slotIndex = Number(slotEl.dataset.slot);
+        const piece = state.tray[slotIndex];
+        if (!piece) return;
+        sfxPick();
+        state.dragging = { slotIndex, piece, hoverR: null, hoverC: null };
+        slotEl.classList.add('dragging');
+        buildDragPreview(piece);
+        updateDragPosition(clientX, clientY);
+      };
+
+      slotEl.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        startSlotDrag(e.clientX, e.clientY);
+      });
+
+      slotEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          startSlotDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (state.dragging) updateDragPosition(e.clientX, e.clientY);
+    });
+    window.addEventListener('touchmove', (e) => {
+      if (state.dragging && e.touches.length > 0) {
+        updateDragPosition(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    window.addEventListener('mouseup', endDrag);
+    window.addEventListener('touchend', endDrag);
+
+    // =========================================================================
+    // 6. Localization, Rewarded Ad Simulation & Restart Confirmation
+    // =========================================================================
+    function applyLocalization() {
+      const t = I18N[state.lang];
+      document.getElementById('langBtn').textContent = state.lang.toUpperCase();
+      document.getElementById('startLangBtn').textContent = state.lang.toUpperCase();
+      document.getElementById('startSubTitle').textContent = t.startSub;
+      document.getElementById('lblMenuClassic').textContent = t.menuClassic;
+      document.getElementById('lblMenuAdventure').textContent = t.menuAdventure;
+      document.getElementById('lblMenuMoreGames').textContent = t.menuMoreGames;
+      document.getElementById('closeComingSoonBtn').textContent = t.comingSoonOk;
+      document.getElementById('lblScore').textContent = t.score;
+      document.getElementById('lblBest').textContent = t.best;
+      document.getElementById('lblReroll').textContent = t.reroll;
+      document.getElementById('goTitle').textContent = t.goTitle;
+      document.getElementById('goSub').textContent = t.goSub;
+      document.getElementById('goLblScore').textContent = t.goScore;
+      document.getElementById('goLblBest').textContent = t.goBest;
+      document.getElementById('reviveRewardBtn').textContent = t.revive;
+      document.getElementById('playAgainBtn').textContent = t.playAgain;
+      document.getElementById('adModalTitle').textContent = t.adTitle;
+      document.getElementById('adModalSub').textContent = t.adSub;
+      document.getElementById('restartModalTitle').textContent = t.restartTitle;
+      document.getElementById('restartModalSub').textContent = t.restartSub;
+      document.getElementById('confirmRestartYesBtn').textContent = t.restartYes;
+      document.getElementById('confirmRestartNoBtn').textContent = t.restartNo;
+    }
+
+    function playSimulatedRewardedAd(onRewardEarned) {
+      const modal = document.getElementById('rewardAdModal');
+      const fill = document.getElementById('adProgressFill');
+      const countdownEl = document.getElementById('adCountdownText');
+      modal.classList.add('open');
+      fill.style.width = '0%';
+
+      let elapsed = 0;
+      const totalMs = 2400;
+      const stepMs = 100;
+
+      const timer = setInterval(() => {
+        elapsed += stepMs;
+        const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+        fill.style.width = `${pct}%`;
+        const secLeft = Math.max(1, Math.ceil((totalMs - elapsed) / 1000));
+        countdownEl.textContent = `${secLeft} sn...`;
+
+        if (elapsed >= totalMs) {
+          clearInterval(timer);
+          modal.classList.remove('open');
+          onRewardEarned();
+        }
+      }, stepMs);
+    }
+
+    function startNewGame() {
+      state.grid = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+      state.score = 0;
+      state.combo = 0;
+      state.milestoneTier = 0;
+      state.reviveUsed = false;
+      state.dragging = null;
+      applyMilestonePalette(0, false);
+      document.getElementById('gameOverModal').classList.remove('open');
+      updateScoreHUD();
+      renderBoard();
+      refillTray();
+    }
+
+    document.getElementById('langBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'tr' ? 'en' : 'tr';
+      applyLocalization();
+    });
+
+    document.getElementById('startLangBtn').addEventListener('click', () => {
+      state.lang = state.lang === 'tr' ? 'en' : 'tr';
+      applyLocalization();
+    });
+
+    // Start Screen Navigation Buttons
+    document.getElementById('btnModeClassic').addEventListener('click', () => {
+      sfxPick();
+      document.getElementById('startScreen').classList.add('hidden');
+      resizeFxCanvas();
+      startNewGame();
+    });
+
+    document.getElementById('btnModeAdventure').addEventListener('click', () => {
+      sfxPick();
+      const t = I18N[state.lang];
+      document.getElementById('comingSoonIcon').textContent = '🗺️';
+      document.getElementById('comingSoonTitle').textContent = t.comingSoonTitleAdv;
+      document.getElementById('comingSoonSub').textContent = t.comingSoonSubAdv;
+      document.getElementById('comingSoonModal').classList.add('open');
+    });
+
+    document.getElementById('btnModeMoreGames').addEventListener('click', () => {
+      sfxPick();
+      const t = I18N[state.lang];
+      document.getElementById('comingSoonIcon').textContent = '🚀';
+      document.getElementById('comingSoonTitle').textContent = t.comingSoonTitleMore;
+      document.getElementById('comingSoonSub').textContent = t.comingSoonSubMore;
+      document.getElementById('comingSoonModal').classList.add('open');
+    });
+
+    document.getElementById('closeComingSoonBtn').addEventListener('click', () => {
+      document.getElementById('comingSoonModal').classList.remove('open');
+    });
+
+    document.getElementById('homeBtn').addEventListener('click', () => {
+      sfxPick();
+      document.getElementById('startScreen').classList.remove('hidden');
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'neon' ? 'wood' : 'neon';
+      document.body.classList.toggle('theme-wood', state.theme === 'wood');
+      document.getElementById('themeBtn').textContent = state.theme === 'wood' ? '🌌' : '🪵';
+      applyMilestonePalette(state.milestoneTier, false);
+      renderBoard();
+      renderTray();
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+    });
+
+    // Restart Button -> Opens Confirmation Warning Modal First
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      document.getElementById('restartConfirmModal').classList.add('open');
+    });
+
+    document.getElementById('confirmRestartYesBtn').addEventListener('click', () => {
+      document.getElementById('restartConfirmModal').classList.remove('open');
+      startNewGame();
+    });
+
+    document.getElementById('confirmRestartNoBtn').addEventListener('click', () => {
+      document.getElementById('restartConfirmModal').classList.remove('open');
+    });
+
+    // Rewarded Ad: Reroll Current Tray Blocks
+    document.getElementById('rerollRewardBtn').addEventListener('click', () => {
+      playSimulatedRewardedAd(() => {
+        sfxClear(2);
+        refillTray();
+      });
+    });
+
+    // Rewarded Ad: Clear 4x4 Center Area on Game Over
+    document.getElementById('reviveRewardBtn').addEventListener('click', () => {
+      playSimulatedRewardedAd(() => {
+        state.reviveUsed = true;
+        for (let r = 2; r <= 5; r++) {
+          for (let c = 2; c <= 5; c++) {
+            const cell = state.grid[r][c];
+            if (cell) spawnCellParticles(r, c, cell.flat);
+            state.grid[r][c] = null;
+          }
+        }
+        sfxClear(3);
+        document.getElementById('gameOverModal').classList.remove('open');
+        renderBoard();
+        renderTray();
+      });
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', startNewGame);
+
+    window.addEventListener('resize', resizeFxCanvas);
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeFxCanvas();
+      animateParticles();
+      applyLocalization();
+      startNewGame();
+    });
+  </script>
+</body>
+</html>
