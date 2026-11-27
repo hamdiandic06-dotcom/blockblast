@@ -626,7 +626,7 @@
         </button>
       </div>
 
-      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.6</div>
+      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.7</div>
     </div>
   </div>
 
@@ -757,8 +757,915 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.0.6';
+    const APP_VERSION = 'v1.0.7';
 
     // =========================================================================
-    // 0. App Icon & Physical Service Worker Registration (PWABuilder Ready)
-// ... existing code ... -->
+    // 0. App Icon & Service Worker Setup (PWABuilder & APK Ready)
+    // =========================================================================
+    (function setupAppIconsAndSW() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#090d16"/>
+        <rect x="64" y="64" width="114" height="114" rx="26" fill="#38bdf8"/>
+        <rect x="199" y="64" width="114" height="114" rx="26" fill="#38bdf8"/>
+        <rect x="64" y="199" width="114" height="114" rx="26" fill="#fbbf24"/>
+        <rect x="199" y="199" width="114" height="114" rx="26" fill="#34d399"/>
+        <rect x="334" y="199" width="114" height="114" rx="26" fill="#34d399"/>
+        <rect x="64" y="334" width="114" height="114" rx="26" fill="#fb7185"/>
+        <rect x="199" y="334" width="114" height="114" rx="26" fill="#fb7185"/>
+        <rect x="334" y="334" width="114" height="114" rx="26" fill="#a78bfa"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const appleIcon = document.getElementById('apple-touch-icon');
+      const favIcon = document.getElementById('favicon-icon');
+      if (appleIcon) appleIcon.href = iconUrl;
+      if (favIcon) favIcon.href = iconUrl;
+
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+
+    // =========================================================================
+    // 1. Localization (TR / EN) & Color Palettes
+    // =========================================================================
+    const I18N = {
+      tr: {
+        score: 'SKOR',
+        best: 'REKOR',
+        reroll: 'Reklam İzle: Blokları Yenile',
+        adBanner: 'AD PLACEHOLDER • GOOGLE ADMOB BANNER (320x50)',
+        goTitle: 'Hamle Kalmadı!',
+        goSub: 'Rekorunu kırmak için merkez alanı temizleyip devam edebilirsin.',
+        goScore: 'SKORUN',
+        goBest: 'EN İYİ',
+        reviveBtn: '🎬 Reklam İzle & Devam Et (4x4 Temizle)',
+        playAgain: 'Yeni Oyun Başlat',
+        adTitle: 'Ödüllü Reklam Oynatılıyor',
+        adSub: 'Google Play AdMob ödül doğrulaması tamamlanıyor...',
+        combo: 'COMBO',
+        clear: 'HARİKA!',
+        restartTitle: 'Oyunu Yeniden Başlat?',
+        restartSub: 'Mevcut ilerlemen ve bu turdaki skorun sıfırlanacak.',
+        restartYes: 'Evet, Yeniden Başlat',
+        restartNo: 'Vazgeç',
+        startSubTitle: 'NEON & AHŞAP BULMACA',
+        menuClassic: 'Klasik',
+        menuAdventure: 'Macera (Bölümler)',
+        menuMoreGames: 'Diğer Oyunlar',
+        comingSoonSub: 'Bu bölüm çok yakında yeni güncelleme ile eklenecek!',
+        comingSoonOk: 'Tamam',
+        milestoneTitle: 'PUAN AŞAMASI!',
+        milestoneSub: 'YENİ ATMOSFER',
+        versionPrefix: 'Sürüm'
+      },
+      en: {
+        score: 'SCORE',
+        best: 'BEST',
+        reroll: 'Watch Ad: Refresh Blocks',
+        adBanner: 'AD PLACEHOLDER • GOOGLE ADMOB BANNER (320x50)',
+        goTitle: 'No Moves Left!',
+        goSub: 'Clear the center area to keep your high-score run alive.',
+        goScore: 'YOUR SCORE',
+        goBest: 'BEST SCORE',
+        reviveBtn: '🎬 Watch Ad & Continue (Clear 4x4)',
+        playAgain: 'Start New Game',
+        adTitle: 'Playing Rewarded Ad',
+        adSub: 'Verifying Google Play AdMob reward...',
+        combo: 'COMBO',
+        clear: 'AWESOME!',
+        restartTitle: 'Restart Game?',
+        restartSub: 'Your current progress and score for this run will be reset.',
+        restartYes: 'Yes, Restart',
+        restartNo: 'Cancel',
+        startSubTitle: 'NEON & WOOD PUZZLE',
+        menuClassic: 'Classic',
+        menuAdventure: 'Adventure (Levels)',
+        menuMoreGames: 'More Games',
+        comingSoonSub: 'This section is coming soon in a future update!',
+        comingSoonOk: 'OK',
+        milestoneTitle: 'POINT MILESTONE!',
+        milestoneSub: 'NEW ATMOSPHERE',
+        versionPrefix: 'Version'
+      }
+    };
+
+    const NEON_COLORS = [
+      '#38bdf8', // Sky Cyan
+      '#fb7185', // Rose Pink
+      '#34d399', // Emerald Mint
+      '#fbbf24', // Amber Gold
+      '#a78bfa', // Violet Purple
+      '#f97316'  // Vibrant Orange
+    ];
+
+    const WOOD_COLORS = [
+      '#d97706',
+      '#b45309',
+      '#ca8a04',
+      '#92400e',
+      '#ea580c',
+      '#a16207'
+    ];
+
+    const STAGE_ATMOSPHERES = [
+      { bgMain: '#090d16', bgPanel: '#111827', bgBoard: '#0f172a', cellEmpty: '#1e293b', accent: '#38bdf8' },
+      { bgMain: '#160b28', bgPanel: '#22113e', bgBoard: '#1a0d30', cellEmpty: '#2e1a4d', accent: '#c084fc' },
+      { bgMain: '#051c17', bgPanel: '#0a2b24', bgBoard: '#07221c', cellEmpty: '#113d33', accent: '#34d399' },
+      { bgMain: '#230b14', bgPanel: '#36111f', bgBoard: '#290d17', cellEmpty: '#47182a', accent: '#fb7185' },
+      { bgMain: '#1f1606', bgPanel: '#30220a', bgBoard: '#241907', cellEmpty: '#423010', accent: '#fbbf24' },
+      { bgMain: '#061a26', bgPanel: '#0b293b', bgBoard: '#081f2e', cellEmpty: '#113b54', accent: '#22d3ee' }
+    ];
+
+    const PIECE_SHAPES = [
+      [[1]],
+      [[1, 1]],
+      [[1], [1]],
+      [[1, 1, 1]],
+      [[1], [1], [1]],
+      [[1, 1, 1, 1]],
+      [[1], [1], [1], [1]],
+      [[1, 1, 1, 1, 1]],
+      [[1], [1], [1], [1], [1]],
+      [[1, 1], [1, 1]],
+      [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+      [[1, 0], [1, 0], [1, 1]],
+      [[0, 1], [0, 1], [1, 1]],
+      [[1, 1], [1, 0], [1, 0]],
+      [[1, 1], [0, 1], [0, 1]],
+      [[1, 1, 1], [0, 1, 0]],
+      [[0, 1, 0], [1, 1, 1]],
+      [[1, 1, 0], [0, 1, 1]],
+      [[0, 1, 1], [1, 1, 0]],
+      [[1, 0], [1, 1]]
+    ];
+
+    const GRID_SIZE = 8;
+    const STORAGE_BEST_KEY = 'block_blast_pro_best_v1';
+
+    const state = {
+      board: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)),
+      tray: [null, null, null],
+      score: 0,
+      bestScore: 0,
+      combo: 0,
+      stageIndex: 0,
+      lang: 'tr',
+      isWood: false,
+      soundOn: true,
+      drag: null,
+      hoverPreview: null,
+      particles: []
+    };
+
+    // =========================================================================
+    // 2. Web Audio Sound Effects (Zero External Files)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'pick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'place') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'clear') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + idx * 0.05);
+            g.gain.setValueAtTime(0.11, now + idx * 0.05);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.22);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.05);
+            o.stop(now + idx * 0.05 + 0.24);
+          });
+        } else if (type === 'milestone') {
+          const notes = [440, 554.37, 659.25, 880, 1108.73];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(freq, now + idx * 0.07);
+            g.gain.setValueAtTime(0.14, now + idx * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.32);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.07);
+            o.stop(now + idx * 0.07 + 0.34);
+          });
+        } else if (type === 'gameover') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.45);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          osc.start(now);
+          osc.stop(now + 0.48);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. Atmosphere & Localization Helpers
+    // =========================================================================
+    function applyAtmosphereTheme() {
+      const root = document.documentElement.style;
+      if (state.isWood) {
+        document.body.classList.add('theme-wood');
+        root.removeProperty('--bg-main');
+        root.removeProperty('--bg-panel');
+        root.removeProperty('--bg-board');
+        root.removeProperty('--cell-empty');
+        root.removeProperty('--accent');
+      } else {
+        document.body.classList.remove('theme-wood');
+        const atm = STAGE_ATMOSPHERES[state.stageIndex % STAGE_ATMOSPHERES.length];
+        root.setProperty('--bg-main', atm.bgMain);
+        root.setProperty('--bg-panel', atm.bgPanel);
+        root.setProperty('--bg-board', atm.bgBoard);
+        root.setProperty('--cell-empty', atm.cellEmpty);
+        root.setProperty('--accent', atm.accent);
+      }
+    }
+
+    function applyTranslations() {
+      const t = I18N[state.lang];
+      document.getElementById('lblScore').textContent = t.score;
+      document.getElementById('lblBest').textContent = t.best;
+      document.getElementById('lblReroll').textContent = t.reroll;
+      document.getElementById('adBannerSlot').textContent = t.adBanner;
+      document.getElementById('goTitle').textContent = t.goTitle;
+      document.getElementById('goSub').textContent = t.goSub;
+      document.getElementById('goLblScore').textContent = t.goScore;
+      document.getElementById('goLblBest').textContent = t.goBest;
+      document.getElementById('reviveRewardBtn').textContent = t.reviveBtn;
+      document.getElementById('playAgainBtn').textContent = t.playAgain;
+      document.getElementById('adModalTitle').textContent = t.adTitle;
+      document.getElementById('adModalSub').textContent = t.adSub;
+      document.getElementById('restartModalTitle').textContent = t.restartTitle;
+      document.getElementById('restartModalSub').textContent = t.restartSub;
+      document.getElementById('confirmRestartYesBtn').textContent = t.restartYes;
+      document.getElementById('confirmRestartNoBtn').textContent = t.restartNo;
+      document.getElementById('startSubTitle').textContent = t.startSubTitle;
+      document.getElementById('lblMenuClassic').textContent = t.menuClassic;
+      document.getElementById('lblMenuAdventure').textContent = t.menuAdventure;
+      document.getElementById('lblMenuMoreGames').textContent = t.menuMoreGames;
+      document.getElementById('comingSoonSub').textContent = t.comingSoonSub;
+      document.getElementById('closeComingSoonBtn').textContent = t.comingSoonOk;
+      document.getElementById('appVersionLabel').textContent = `${t.versionPrefix} ${APP_VERSION}`;
+      document.getElementById('langBtn').textContent = state.lang.toUpperCase();
+      document.getElementById('startLangBtn').textContent = state.lang.toUpperCase();
+    }
+
+    function showBannerText(text) {
+      const banner = document.getElementById('comboBanner');
+      if (!banner) return;
+      banner.textContent = text;
+      banner.classList.remove('show');
+      void banner.offsetWidth;
+      banner.classList.add('show');
+    }
+
+    // =========================================================================
+    // 4. Core Board, Pieces & Placement Engine
+    // =========================================================================
+    function createRandomPiece() {
+      const matrix = PIECE_SHAPES[Math.floor(Math.random() * PIECE_SHAPES.length)];
+      const colorIndex = Math.floor(Math.random() * NEON_COLORS.length);
+      return { matrix, colorIndex };
+    }
+
+    function getPieceColor(colorIndex) {
+      return state.isWood ? WOOD_COLORS[colorIndex] : NEON_COLORS[colorIndex];
+    }
+
+    function refillTray() {
+      state.tray = [createRandomPiece(), createRandomPiece(), createRandomPiece()];
+    }
+
+    function canPlacePiece(matrix, startR, startC) {
+      for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+          if (!matrix[r][c]) continue;
+          const br = startR + r;
+          const bc = startC + c;
+          if (br < 0 || br >= GRID_SIZE || bc < 0 || bc >= GRID_SIZE) return false;
+          if (state.board[br][bc] !== null) return false;
+        }
+      }
+      return true;
+    }
+
+    function canPieceFitAnywhere(piece) {
+      if (!piece) return false;
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (canPlacePiece(piece.matrix, r, c)) return true;
+        }
+      }
+      return false;
+    }
+
+    function getPredictedClears(matrix, startR, startC) {
+      const temp = state.board.map(row => [...row]);
+      for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+          if (matrix[r][c]) {
+            temp[startR + r][startC + c] = 1;
+          }
+        }
+      }
+      const rows = [];
+      const cols = [];
+      for (let r = 0; r < GRID_SIZE; r++) {
+        if (temp[r].every(val => val !== null)) rows.push(r);
+      }
+      for (let c = 0; c < GRID_SIZE; c++) {
+        let full = true;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (temp[r][c] === null) {
+            full = false;
+            break;
+          }
+        }
+        if (full) cols.push(c);
+      }
+      return { rows, cols };
+    }
+
+    function addScore(points) {
+      const prevStage = Math.floor(state.score / 2000);
+      state.score += points;
+      if (state.score > state.bestScore) {
+        state.bestScore = state.score;
+        try {
+          localStorage.setItem(STORAGE_BEST_KEY, String(state.bestScore));
+        } catch (e) {}
+      }
+
+      const newStage = Math.floor(state.score / 2000);
+      if (newStage > prevStage) {
+        state.stageIndex = newStage;
+        applyAtmosphereTheme();
+        playTone('milestone');
+        const t = I18N[state.lang];
+        showBannerText(`✨ ${newStage * 2000} ${t.milestoneTitle}`);
+        spawnCelebrationBurst();
+      }
+
+      document.getElementById('scoreVal').textContent = state.score;
+      document.getElementById('bestVal').textContent = state.bestScore;
+    }
+
+    function placePieceOnBoard(slotIndex, startR, startC) {
+      const piece = state.tray[slotIndex];
+      if (!piece || !canPlacePiece(piece.matrix, startR, startC)) return false;
+
+      let placedCells = 0;
+      for (let r = 0; r < piece.matrix.length; r++) {
+        for (let c = 0; c < piece.matrix[r].length; c++) {
+          if (piece.matrix[r][c]) {
+            state.board[startR + r][startC + c] = piece.colorIndex;
+            placedCells++;
+          }
+        }
+      }
+
+      state.tray[slotIndex] = null;
+      playTone('place');
+
+      const { rows, cols } = getPredictedClears(piece.matrix, startR, startC);
+      const clearedLines = rows.length + cols.length;
+
+      if (clearedLines > 0) {
+        state.combo += 1;
+        const toClear = new Set();
+        rows.forEach(r => {
+          for (let c = 0; c < GRID_SIZE; c++) toClear.add(`${r},${c}`);
+        });
+        cols.forEach(c => {
+          for (let r = 0; r < GRID_SIZE; r++) toClear.add(`${r},${c}`);
+        });
+
+        toClear.forEach(key => {
+          const [rr, cc] = key.split(',').map(Number);
+          const cIdx = state.board[rr][cc];
+          if (cIdx !== null) spawnCellParticles(rr, cc, getPieceColor(cIdx));
+          state.board[rr][cc] = null;
+        });
+
+        const lineBonus = clearedLines * 100 * clearedLines + (state.combo > 1 ? state.combo * 50 : 0);
+        addScore(placedCells * 10 + lineBonus);
+        playTone('clear');
+
+        const t = I18N[state.lang];
+        if (state.combo > 1) {
+          showBannerText(`${t.combo} x${state.combo}! +${lineBonus}`);
+        } else if (clearedLines > 1) {
+          showBannerText(`${clearedLines}x ${t.clear} +${lineBonus}`);
+        }
+      } else {
+        state.combo = 0;
+        addScore(placedCells * 10);
+      }
+
+      if (state.tray.every(p => p === null)) {
+        refillTray();
+      }
+
+      renderBoard();
+      renderTray();
+      checkGameOver();
+      return true;
+    }
+
+    function checkGameOver() {
+      const remaining = state.tray.filter(Boolean);
+      if (remaining.length === 0) return;
+      const anyFits = remaining.some(p => canPieceFitAnywhere(p));
+      if (!anyFits) {
+        playTone('gameover');
+        document.getElementById('goFinalScore').textContent = state.score;
+        document.getElementById('goFinalBest').textContent = state.bestScore;
+        document.getElementById('gameOverModal').classList.add('open');
+      }
+    }
+
+    // =========================================================================
+    // 5. Particle Effects Canvas
+    // =========================================================================
+    function spawnCellParticles(row, col, color) {
+      const canvas = document.getElementById('fxCanvas');
+      if (!canvas) return;
+      const cellW = canvas.width / GRID_SIZE;
+      const cellH = canvas.height / GRID_SIZE;
+      const cx = (col + 0.5) * cellW;
+      const cy = (row + 0.5) * cellH;
+      for (let i = 0; i < 6; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 3.5;
+        state.particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          color
+        });
+      }
+    }
+
+    function spawnCelebrationBurst() {
+      const canvas = document.getElementById('fxCanvas');
+      if (!canvas) return;
+      for (let i = 0; i < 36; i++) {
+        const angle = (Math.PI * 2 * i) / 36;
+        const speed = 2 + Math.random() * 4.5;
+        state.particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.2,
+          color: NEON_COLORS[i % NEON_COLORS.length]
+        });
+      }
+    }
+
+    function runParticleLoop() {
+      const canvas = document.getElementById('fxCanvas');
+      if (canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height)) {
+          canvas.width = Math.round(rect.width) || 320;
+          canvas.height = Math.round(rect.height) || 320;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.03;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(runParticleLoop);
+    }
+
+    // =========================================================================
+    // 6. Board & Tray Rendering + Touch/Mouse Drag-and-Drop
+    // =========================================================================
+    function renderBoard() {
+      const grid = document.getElementById('boardGrid');
+      if (!grid) return;
+
+      const ghostSet = new Set();
+      let ghostColor = '';
+      let clearRows = new Set();
+      let clearCols = new Set();
+
+      if (state.hoverPreview) {
+        const { r, c, piece } = state.hoverPreview;
+        ghostColor = getPieceColor(piece.colorIndex);
+        for (let pr = 0; pr < piece.matrix.length; pr++) {
+          for (let pc = 0; pc < piece.matrix[pr].length; pc++) {
+            if (piece.matrix[pr][pc]) {
+              ghostSet.add(`${r + pr},${c + pc}`);
+            }
+          }
+        }
+        const pred = getPredictedClears(piece.matrix, r, c);
+        clearRows = new Set(pred.rows);
+        clearCols = new Set(pred.cols);
+      }
+
+      grid.innerHTML = '';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          const key = `${r},${c}`;
+          const val = state.board[r][c];
+
+          if (val !== null) {
+            cell.classList.add('filled');
+            cell.style.backgroundColor = getPieceColor(val);
+          } else if (ghostSet.has(key)) {
+            cell.classList.add('filled', 'ghost-valid');
+            cell.style.backgroundColor = ghostColor;
+          }
+
+          if (clearRows.has(r) || clearCols.has(c)) {
+            cell.classList.add('will-clear');
+          }
+
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function renderTray() {
+      const slots = document.querySelectorAll('.tray-slot');
+      slots.forEach((slotEl, idx) => {
+        slotEl.innerHTML = '';
+        slotEl.classList.remove('dragging', 'unplayable');
+        const piece = state.tray[idx];
+        if (!piece) return;
+
+        if (!canPieceFitAnywhere(piece)) {
+          slotEl.classList.add('unplayable');
+        }
+
+        const rows = piece.matrix.length;
+        const cols = piece.matrix[0].length;
+        const mini = document.createElement('div');
+        mini.className = 'mini-grid';
+        mini.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+        const color = getPieceColor(piece.colorIndex);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const mc = document.createElement('div');
+            mc.className = 'mini-cell';
+            if (piece.matrix[r][c]) {
+              mc.classList.add('on');
+              mc.style.backgroundColor = color;
+            }
+            mini.appendChild(mc);
+          }
+        }
+        slotEl.appendChild(mini);
+      });
+    }
+
+    function startPieceDrag(slotIndex, clientX, clientY) {
+      const piece = state.tray[slotIndex];
+      if (!piece) return;
+
+      playTone('pick');
+      state.drag = { slotIndex, piece };
+
+      const slotEl = document.querySelector(`.tray-slot[data-slot="${slotIndex}"]`);
+      if (slotEl) slotEl.classList.add('dragging');
+
+      const dragLayer = document.getElementById('dragLayer');
+      const boardFrame = document.getElementById('boardFrame');
+      const cellSize = Math.max(26, Math.floor((boardFrame.clientWidth - 44) / GRID_SIZE));
+
+      const rows = piece.matrix.length;
+      const cols = piece.matrix[0].length;
+      const color = getPieceColor(piece.colorIndex);
+
+      const grid = document.createElement('div');
+      grid.className = 'drag-grid';
+      grid.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const cell = document.createElement('div');
+          cell.style.width = `${cellSize}px`;
+          cell.style.height = `${cellSize}px`;
+          cell.style.borderRadius = '7px';
+          if (piece.matrix[r][c]) {
+            cell.style.backgroundColor = color;
+            cell.style.boxShadow = 'inset 0 2px 3px rgba(255,255,255,0.4), inset 0 -3px 4px rgba(0,0,0,0.35)';
+          }
+          grid.appendChild(cell);
+        }
+      }
+
+      dragLayer.innerHTML = '';
+      dragLayer.appendChild(grid);
+      dragLayer.style.display = 'block';
+      updateDragPosition(clientX, clientY);
+    }
+
+    function updateDragPosition(clientX, clientY) {
+      if (!state.drag) return;
+      const dragLayer = document.getElementById('dragLayer');
+      dragLayer.style.left = `${clientX}px`;
+      dragLayer.style.top = `${clientY}px`;
+
+      const boardGrid = document.getElementById('boardGrid');
+      const rect = boardGrid.getBoundingClientRect();
+      const cellW = rect.width / GRID_SIZE;
+      const cellH = rect.height / GRID_SIZE;
+
+      const piece = state.drag.piece;
+      const rows = piece.matrix.length;
+      const cols = piece.matrix[0].length;
+
+      // Offset upward slightly so finger doesn't cover the block on mobile
+      const visualCenterY = clientY - rect.height * 0.22;
+      const targetR = Math.round((visualCenterY - rect.top) / cellH - rows / 2);
+      const targetC = Math.round((clientX - rect.left) / cellW - cols / 2);
+
+      if (canPlacePiece(piece.matrix, targetR, targetC)) {
+        state.hoverPreview = { r: targetR, c: targetC, piece };
+      } else {
+        state.hoverPreview = null;
+      }
+      renderBoard();
+    }
+
+    function endPieceDrag() {
+      if (!state.drag) return;
+      const { slotIndex } = state.drag;
+      const preview = state.hoverPreview;
+
+      state.drag = null;
+      state.hoverPreview = null;
+      document.getElementById('dragLayer').style.display = 'none';
+
+      if (preview) {
+        placePieceOnBoard(slotIndex, preview.r, preview.c);
+      } else {
+        renderBoard();
+        renderTray();
+      }
+    }
+
+    // =========================================================================
+    // 7. Rewarded Ad Flow & Game Lifecycle
+    // =========================================================================
+    function triggerSimulatedRewardedAd(onRewardGranted) {
+      const modal = document.getElementById('rewardAdModal');
+      const fill = document.getElementById('adProgressFill');
+      const countdown = document.getElementById('adCountdownText');
+
+      fill.style.width = '0%';
+      modal.classList.add('open');
+
+      const totalMs = 2400;
+      const start = performance.now();
+
+      function step(now) {
+        const elapsed = now - start;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        fill.style.width = `${pct}%`;
+        const rem = Math.max(1, Math.ceil((totalMs - elapsed) / 1000));
+        countdown.textContent = `${rem} sn...`;
+
+        if (elapsed < totalMs) {
+          requestAnimationFrame(step);
+        } else {
+          modal.classList.remove('open');
+          onRewardGranted();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function startNewGame() {
+      state.board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+      state.score = 0;
+      state.combo = 0;
+      state.stageIndex = 0;
+      state.drag = null;
+      state.hoverPreview = null;
+      applyAtmosphereTheme();
+      document.getElementById('scoreVal').textContent = '0';
+      document.getElementById('bestVal').textContent = state.bestScore;
+      document.getElementById('gameOverModal').classList.remove('open');
+      refillTray();
+      renderBoard();
+      renderTray();
+    }
+
+    // =========================================================================
+    // 8. Wire Up All UI Buttons & Touch/Pointer Events
+    // =========================================================================
+    function bindAllEvents() {
+      // Start Menu Buttons
+      document.getElementById('btnModeClassic').addEventListener('click', () => {
+        playTone('pick');
+        document.getElementById('startScreen').classList.add('hidden');
+        startNewGame();
+      });
+
+      document.getElementById('btnModeAdventure').addEventListener('click', () => {
+        playTone('pick');
+        const t = I18N[state.lang];
+        document.getElementById('comingSoonIcon').textContent = '🗺️';
+        document.getElementById('comingSoonTitle').textContent = t.menuAdventure;
+        document.getElementById('comingSoonModal').classList.add('open');
+      });
+
+      document.getElementById('btnModeMoreGames').addEventListener('click', () => {
+        playTone('pick');
+        const t = I18N[state.lang];
+        document.getElementById('comingSoonIcon').textContent = '🚀';
+        document.getElementById('comingSoonTitle').textContent = t.menuMoreGames;
+        document.getElementById('comingSoonModal').classList.add('open');
+      });
+
+      document.getElementById('closeComingSoonBtn').addEventListener('click', () => {
+        document.getElementById('comingSoonModal').classList.remove('open');
+      });
+
+      // Home Button in HUD
+      document.getElementById('homeBtn').addEventListener('click', () => {
+        playTone('pick');
+        document.getElementById('startScreen').classList.remove('hidden');
+      });
+
+      // Language Toggle (Home & HUD)
+      const toggleLanguage = () => {
+        state.lang = state.lang === 'tr' ? 'en' : 'tr';
+        applyTranslations();
+      };
+      document.getElementById('langBtn').addEventListener('click', toggleLanguage);
+      document.getElementById('startLangBtn').addEventListener('click', toggleLanguage);
+
+      // Theme Toggle (Neon / Wood)
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        state.isWood = !state.isWood;
+        document.getElementById('themeBtn').textContent = state.isWood ? '🌌' : '🪵';
+        applyAtmosphereTheme();
+        renderBoard();
+        renderTray();
+      });
+
+      // Sound Toggle
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+        if (state.soundOn) playTone('pick');
+      });
+
+      // Restart Confirmation Flow
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        playTone('pick');
+        document.getElementById('restartConfirmModal').classList.add('open');
+      });
+
+      document.getElementById('confirmRestartYesBtn').addEventListener('click', () => {
+        document.getElementById('restartConfirmModal').classList.remove('open');
+        startNewGame();
+      });
+
+      document.getElementById('confirmRestartNoBtn').addEventListener('click', () => {
+        document.getElementById('restartConfirmModal').classList.remove('open');
+      });
+
+      // Rewarded Ad: Reroll Tray
+      document.getElementById('rerollRewardBtn').addEventListener('click', () => {
+        triggerSimulatedRewardedAd(() => {
+          refillTray();
+          renderTray();
+          playTone('clear');
+          checkGameOver();
+        });
+      });
+
+      // Rewarded Ad: Revive (Clear 4x4 Center)
+      document.getElementById('reviveRewardBtn').addEventListener('click', () => {
+        triggerSimulatedRewardedAd(() => {
+          document.getElementById('gameOverModal').classList.remove('open');
+          for (let r = 2; r <= 5; r++) {
+            for (let c = 2; c <= 5; c++) {
+              state.board[r][c] = null;
+            }
+          }
+          refillTray();
+          renderBoard();
+          renderTray();
+          playTone('clear');
+        });
+      });
+
+      document.getElementById('playAgainBtn').addEventListener('click', () => {
+        startNewGame();
+      });
+
+      // Tray Drag Events (Touch + Mouse)
+      document.querySelectorAll('.tray-slot').forEach((slotEl) => {
+        const slotIndex = Number(slotEl.dataset.slot);
+
+        slotEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length > 0) {
+            e.preventDefault();
+            startPieceDrag(slotIndex, e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: false });
+
+        slotEl.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          startPieceDrag(slotIndex, e.clientX, e.clientY);
+        });
+      });
+
+      window.addEventListener('touchmove', (e) => {
+        if (state.drag && e.touches.length > 0) {
+          e.preventDefault();
+          updateDragPosition(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      window.addEventListener('mousemove', (e) => {
+        if (state.drag) {
+          updateDragPosition(e.clientX, e.clientY);
+        }
+      });
+
+      window.addEventListener('touchend', endPieceDrag);
+      window.addEventListener('mouseup', endPieceDrag);
+    }
+
+    // =========================================================================
+    // 9. Bootstrap on Load
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedBest = Number(localStorage.getItem(STORAGE_BEST_KEY) || '0');
+        if (!Number.isNaN(savedBest)) state.bestScore = savedBest;
+      } catch (e) {}
+
+      applyAtmosphereTheme();
+      applyTranslations();
+      bindAllEvents();
+      startNewGame();
+      runParticleLoop();
+    });
+  </script>
+</body>
+</html>
