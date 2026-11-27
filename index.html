@@ -10,7 +10,7 @@
 
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <link id="favicon-icon" rel="icon" type="image/svg+xml" href="" />
-  <link id="pwa-manifest" rel="manifest" href="" />
+  <link rel="manifest" href="./manifest.json" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -738,7 +738,7 @@
 
   <script>
     // =========================================================================
-    // 0. PWA Manifest, App Icon & Offline Service Worker (PWABuilder & APK Ready)
+    // 0. App Icon & Physical Service Worker Registration (PWABuilder Ready)
     // =========================================================================
     (function setupPWAAndOffline() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -760,49 +760,8 @@
       if (appleIcon) appleIcon.href = iconDataUrl;
       if (favIcon) favIcon.href = iconDataUrl;
 
-      const manifestObj = {
-        id: 'block-blast-pro-game',
-        name: 'Block Blast Pro',
-        short_name: 'Block Blast',
-        description: '8x8 Neon & Ahşap Blok Yerleştirme Bulmaca Oyunu',
-        start_url: './',
-        scope: './',
-        display: 'standalone',
-        orientation: 'portrait',
-        background_color: '#090d16',
-        theme_color: '#090d16',
-        icons: [
-          {
-            src: iconDataUrl,
-            sizes: '512x512',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
-          }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-      const manifestLink = document.getElementById('pwa-manifest');
-      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
-
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        const swCode = `
-          const CACHE_NAME = 'block-blast-pro-v1';
-          self.addEventListener('install', (e) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (e) => {
-            e.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(
-              fetch(e.request).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
     })();
 
