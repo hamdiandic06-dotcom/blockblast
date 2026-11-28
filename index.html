@@ -82,7 +82,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
     }
 
     /* Top HUD */
@@ -103,13 +103,13 @@
       background: var(--bg-panel);
       border: 1px solid var(--cell-border);
       border-radius: 14px;
-      padding: 6px 12px;
-      min-width: 82px;
+      padding: 6px 11px;
+      min-width: 78px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
     .stat-label {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       letter-spacing: 0.06em;
       color: var(--text-muted);
@@ -117,7 +117,7 @@
     }
 
     .stat-val {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       line-height: 1.1;
       margin-top: 2px;
@@ -130,14 +130,14 @@
     .hud-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .icon-btn {
-      height: 38px;
-      min-width: 38px;
-      padding: 0 10px;
-      border-radius: 12px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 9px;
+      border-radius: 11px;
       border: 1px solid var(--cell-border);
       background: var(--bg-panel);
       color: var(--text-main);
@@ -155,6 +155,91 @@
       transform: scale(0.93);
     }
 
+    /* Adventure Mission HUD Bar */
+    .adventure-hud {
+      display: none;
+      background: var(--bg-panel);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 14px;
+      padding: 7px 12px;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .adventure-hud.active {
+      display: flex;
+    }
+
+    .adv-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .adv-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .adv-lvl-pill {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .adv-world-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .adv-goal-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--accent-gold);
+      white-space: nowrap;
+    }
+
+    .adv-map-mini-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .adv-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .adv-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #34d399, #fbbf24);
+      transition: width 0.25s ease;
+    }
+
     /* Board Wrapper */
     .board-stage {
       position: relative;
@@ -168,7 +253,7 @@
 
     .board-frame {
       position: relative;
-      width: min(100%, 46vh, 380px);
+      width: min(100%, 44vh, 370px);
       aspect-ratio: 1 / 1;
       background: var(--bg-board);
       border-radius: 20px;
@@ -191,12 +276,20 @@
       background: var(--cell-empty);
       border: 1px solid var(--cell-border);
       position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
       transition: transform 0.12s ease, background-color 0.12s ease;
     }
 
     .cell.filled {
       border: none;
       box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.38), inset 0 -3px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .cell.ice-cell {
+      box-shadow: inset 0 0 0 2.5px #bae6fd, inset 0 0 12px rgba(186, 230, 253, 0.75) !important;
     }
 
     .cell.ghost-valid {
@@ -226,7 +319,7 @@
       top: 42%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.7);
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 900;
       color: #fde047;
       text-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
@@ -251,7 +344,7 @@
     .tray-section {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .tray-row {
@@ -259,7 +352,7 @@
       border: 1px solid var(--cell-border);
       border-radius: 18px;
       padding: 8px 6px;
-      height: 104px;
+      height: 100px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       align-items: center;
@@ -305,7 +398,7 @@
       box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.4), inset 0 -2px 2px rgba(0, 0, 0, 0.3);
     }
 
-    /* Dragged Floating Piece (Directly positioned via left/top in px, zero transform offset conflict) */
+    /* Dragged Floating Piece */
     #dragLayer {
       position: fixed;
       left: 0px;
@@ -331,7 +424,7 @@
 
     .reward-btn {
       flex: 1;
-      height: 40px;
+      height: 38px;
       border-radius: 12px;
       border: none;
       background: linear-gradient(135deg, #f59e0b, #ea580c);
@@ -352,7 +445,7 @@
     }
 
     .admob-banner-slot {
-      height: 44px;
+      height: 40px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px dashed rgba(255, 255, 255, 0.16);
@@ -384,11 +477,11 @@
 
     .modal-card {
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       background: var(--bg-panel);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 24px;
-      padding: 22px;
+      padding: 20px;
       text-align: center;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
     }
@@ -454,6 +547,82 @@
       width: 0%;
       background: linear-gradient(90deg, #38bdf8, #34d399);
       transition: width 0.1s linear;
+    }
+
+    /* Adventure 200-Level Map Grid */
+    .level-map-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .level-map-scroll {
+      max-height: 56vh;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .world-section-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .level-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .lvl-node-btn {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .lvl-node-btn.completed {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.38));
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #6ee7b7;
+    }
+
+    .lvl-node-btn.current {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-color: #93c5fd;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.45);
+      transform: scale(1.04);
+    }
+
+    .lvl-node-btn.locked {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .lvl-node-sub {
+      font-size: 9px;
+      line-height: 1;
+      margin-top: 2px;
     }
 
     /* Start / Home Menu Screen */
@@ -621,7 +790,7 @@
         </button>
       </div>
 
-      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.1.0</div>
+      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.2.0</div>
     </div>
   </div>
 
@@ -647,6 +816,24 @@
         <button id="restartBtn" class="icon-btn" type="button" title="Yeniden Başla">↻</button>
       </div>
     </header>
+
+    <!-- Live Adventure Mission HUD -->
+    <div id="adventureHud" class="adventure-hud">
+      <div class="adv-top-row">
+        <div class="adv-badge-group">
+          <span id="advLvlBadge" class="adv-lvl-pill">BÖLÜM 1/200</span>
+          <span id="advWorldLabel" class="adv-world-name">Kristal Vadi</span>
+        </div>
+        <div class="adv-goal-box">
+          <span id="advGoalIcon">🎯</span>
+          <span id="advGoalText">0 / 350</span>
+          <button id="openLevelMapBtn" class="adv-map-mini-btn" type="button">🗺️</button>
+        </div>
+      </div>
+      <div class="adv-progress-track">
+        <div id="advProgressFill" class="adv-progress-fill"></div>
+      </div>
+    </div>
 
     <!-- 8x8 Board Stage -->
     <main class="board-stage">
@@ -681,6 +868,50 @@
 
   <!-- Floating Drag Preview -->
   <div id="dragLayer"></div>
+
+  <!-- Adventure 200-Level Selector Map Modal -->
+  <div id="levelMapModal" class="modal-backdrop" style="z-index: 95;">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="level-map-header">
+        <div>
+          <h3 id="mapModalTitle" class="modal-title" style="font-size: 19px; text-align: left; margin: 0;">Macera Haritası</h3>
+          <div id="mapModalSub" style="font-size: 11px; color: var(--text-muted); font-weight: 700; text-align: left;">Açılan: 1 / 200 Bölüm</div>
+        </div>
+        <button id="closeLevelMapBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <div id="levelMapList" class="level-map-scroll"></div>
+      <button id="playCurrentAdvBtn" class="primary-btn" type="button" style="margin-bottom: 0;">
+        Bölüm 1 Oyna
+      </button>
+    </div>
+  </div>
+
+  <!-- Adventure Level Victory Modal -->
+  <div id="levelWinModal" class="modal-backdrop" style="z-index: 96;">
+    <div class="modal-card">
+      <div style="font-size: 42px; margin-bottom: 6px;">🏆</div>
+      <h2 id="winTitle" class="modal-title">Bölüm Tamamlandı!</h2>
+      <p id="winSub" class="modal-sub">Harika iş çıkardın! Sıradaki maceraya hazırsın.</p>
+
+      <div class="modal-score-box">
+        <div>
+          <div id="winLblLevel" class="stat-label">BÖLÜM</div>
+          <div id="winLevelVal" class="stat-val best">1</div>
+        </div>
+        <div>
+          <div id="winLblScore" class="stat-label">SKOR</div>
+          <div id="winScoreVal" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <button id="nextLevelBtn" class="primary-btn" type="button">
+        Sonraki Bölüm ➔
+      </button>
+      <button id="winMapBtn" class="secondary-btn" type="button">
+        Bölüm Haritası
+      </button>
+    </div>
+  </div>
 
   <!-- Game Over Modal with Rewarded Revive -->
   <div id="gameOverModal" class="modal-backdrop">
@@ -737,11 +968,11 @@
     </div>
   </div>
 
-  <!-- Coming Soon Modal (For Adventure / Levels & More Games) -->
+  <!-- Coming Soon Modal (For More Games) -->
   <div id="comingSoonModal" class="modal-backdrop" style="z-index: 100;">
     <div class="modal-card">
-      <div id="comingSoonIcon" style="font-size: 40px; margin-bottom: 8px;">🗺️</div>
-      <h3 id="comingSoonTitle" class="modal-title" style="font-size: 20px;">Macera (Bölümler)</h3>
+      <div id="comingSoonIcon" style="font-size: 40px; margin-bottom: 8px;">🚀</div>
+      <h3 id="comingSoonTitle" class="modal-title" style="font-size: 20px;">Diğer Oyunlar</h3>
       <p id="comingSoonSub" class="modal-sub" style="margin-bottom: 18px;">
         Bu bölüm çok yakında yeni güncelleme ile eklenecek!
       </p>
@@ -752,7 +983,8 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.1.0';
+    const APP_VERSION = 'v1.2.0';
+    const TOTAL_ADVENTURE_LEVELS = 200;
 
     // =========================================================================
     // 0. App Icon Setup (Inline SVG Data URI)
@@ -777,7 +1009,7 @@
     })();
 
     // =========================================================================
-    // 1. Localization (TR / EN) & Color Palettes
+    // 1. Localization (TR / EN), Worlds & Color Palettes
     // =========================================================================
     const I18N = {
       tr: {
@@ -791,6 +1023,7 @@
         goBest: 'EN İYİ',
         reviveBtn: '🎬 Reklam İzle & Devam Et (4x4 Temizle)',
         playAgain: 'Yeni Oyun Başlat',
+        retryLevel: 'Bölümü Tekrar Dene',
         adTitle: 'Ödüllü Reklam Oynatılıyor',
         adSub: 'Google Play AdMob ödül doğrulaması tamamlanıyor...',
         combo: 'COMBO',
@@ -806,7 +1039,20 @@
         comingSoonSub: 'Bu bölüm çok yakında yeni güncelleme ile eklenecek!',
         comingSoonOk: 'Tamam',
         milestoneTitle: 'PUAN AŞAMASI!',
-        versionPrefix: 'Sürüm'
+        versionPrefix: 'Sürüm',
+        levelBadge: 'BÖLÜM',
+        mapTitle: 'Macera Haritası',
+        mapSub: 'Açılan: {unlocked} / 200 Bölüm',
+        playLevelBtn: 'Bölüm {lvl} Oyna',
+        winTitle: 'Bölüm Tamamlandı!',
+        winSub: 'Harika iş çıkardın! Sıradaki maceraya hazırsın.',
+        winSubAllDone: 'Tebrikler! 200 bölümün tamamını bitirdin!',
+        nextLevelBtn: 'Sonraki Bölüm ➔',
+        winMapBtn: 'Bölüm Haritası',
+        goalScore: 'Hedef Skor',
+        goalLines: 'Satır/Sütun',
+        goalGems: 'Mücevher Topla',
+        goalIce: 'Buz Kır'
       },
       en: {
         score: 'SCORE',
@@ -819,6 +1065,7 @@
         goBest: 'BEST SCORE',
         reviveBtn: '🎬 Watch Ad & Continue (Clear 4x4)',
         playAgain: 'Start New Game',
+        retryLevel: 'Retry Level',
         adTitle: 'Playing Rewarded Ad',
         adSub: 'Verifying Google Play AdMob reward...',
         combo: 'COMBO',
@@ -834,8 +1081,36 @@
         comingSoonSub: 'This section is coming soon in a future update!',
         comingSoonOk: 'OK',
         milestoneTitle: 'POINT MILESTONE!',
-        versionPrefix: 'Version'
+        versionPrefix: 'Version',
+        levelBadge: 'LEVEL',
+        mapTitle: 'Adventure Map',
+        mapSub: 'Unlocked: {unlocked} / 200 Levels',
+        playLevelBtn: 'Play Level {lvl}',
+        winTitle: 'Level Complete!',
+        winSub: 'Awesome job! Ready for the next challenge.',
+        winSubAllDone: 'Congratulations! You completed all 200 levels!',
+        nextLevelBtn: 'Next Level ➔',
+        winMapBtn: 'Level Map',
+        goalScore: 'Target Score',
+        goalLines: 'Clear Lines',
+        goalGems: 'Collect Gems',
+        goalIce: 'Break Ice'
       }
+    };
+
+    const WORLD_NAMES = {
+      tr: [
+        'Kristal Vadi', 'Neon Ormanı', 'Zümrüt Tapınak', 'Yakut Çölü', 'Altın Kanyon',
+        'Buzul Zirvesi', 'Gökyüzü Adası', 'Kızıl Volkan', 'Derin Okyanus', 'Yıldız Limanı',
+        'Mor Nebula', 'Antik Harabeler', 'Güneş Kalesi', 'Gölge Labirenti', 'Safir Mağara',
+        'Kozmik Köprü', 'Fırtına Kulesi', 'Ay Bahçesi', 'Ejderha Geçidi', 'Sonsuzluk Tacı'
+      ],
+      en: [
+        'Crystal Valley', 'Neon Forest', 'Emerald Temple', 'Ruby Desert', 'Golden Canyon',
+        'Glacier Peak', 'Sky Island', 'Crimson Volcano', 'Deep Ocean', 'Star Harbor',
+        'Violet Nebula', 'Ancient Ruins', 'Sun Citadel', 'Shadow Maze', 'Sapphire Cave',
+        'Cosmic Bridge', 'Storm Tower', 'Moon Garden', 'Dragon Pass', 'Infinity Crown'
+      ]
     };
 
     const NEON_COLORS = [
@@ -891,8 +1166,11 @@
     const GRID_SIZE = 8;
     const GRID_GAP = 4;
     const STORAGE_BEST_KEY = 'block_blast_pro_best_v1';
+    const STORAGE_ADV_UNLOCKED_KEY = 'block_blast_pro_adv_unlocked_v1';
 
+    // Board cell format: null OR { colorIndex: number, gem?: boolean, ice?: boolean }
     const state = {
+      mode: 'classic', // 'classic' | 'adventure'
       board: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)),
       tray: [null, null, null],
       score: 0,
@@ -904,11 +1182,106 @@
       soundOn: true,
       drag: null,
       hoverPreview: null,
-      particles: []
+      particles: [],
+      adventure: {
+        unlockedLevel: 1,
+        currentLevel: 1,
+        goalType: 'score', // 'score' | 'lines' | 'gems' | 'ice'
+        goalTarget: 350,
+        goalCurrent: 0,
+        completed: false
+      }
     };
 
     // =========================================================================
-    // 2. Web Audio Sound Effects (Zero External Files)
+    // 2. Deterministic 200-Level Generator for Adventure Mode
+    // =========================================================================
+    function seededRandom(seed) {
+      let s = (seed * 9301 + 49297) % 233280;
+      return () => {
+        s = (s * 9301 + 49297) % 233280;
+        return s / 233280;
+      };
+    }
+
+    function generateAdventureLevelConfig(levelNum) {
+      const clamped = Math.max(1, Math.min(TOTAL_ADVENTURE_LEVELS, levelNum));
+      const worldIndex = Math.floor((clamped - 1) / 10);
+      const stepInWorld = (clamped - 1) % 10;
+      const rng = seededRandom(clamped * 7919 + 13);
+
+      // Rotate across 4 objective types cleanly
+      const goalTypes = ['score', 'gems', 'lines', 'ice'];
+      const goalType = goalTypes[(clamped - 1) % goalTypes.length];
+
+      const board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
+
+      // Place pre-filled obstacle blocks depending on difficulty curve (kept playable)
+      const baseObstacles = Math.min(24, 5 + Math.floor(clamped / 11) + (stepInWorld % 4) * 2);
+      const coords = [];
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          // Leave central 2x2 open on early levels for smooth playability
+          if (clamped < 25 && r >= 3 && r <= 4 && c >= 3 && c <= 4) continue;
+          coords.push([r, c]);
+        }
+      }
+
+      // Shuffle coords deterministically
+      for (let i = coords.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [coords[i], coords[j]] = [coords[j], coords[i]];
+      }
+
+      let goalTarget = 350;
+
+      if (goalType === 'score') {
+        goalTarget = 300 + clamped * 45;
+        for (let i = 0; i < baseObstacles; i++) {
+          const [r, c] = coords[i];
+          board[r][c] = { colorIndex: Math.floor(rng() * NEON_COLORS.length) };
+        }
+      } else if (goalType === 'lines') {
+        goalTarget = Math.min(18, 3 + Math.floor(clamped / 14));
+        for (let i = 0; i < baseObstacles; i++) {
+          const [r, c] = coords[i];
+          board[r][c] = { colorIndex: Math.floor(rng() * NEON_COLORS.length) };
+        }
+      } else if (goalType === 'gems') {
+        const gemCount = Math.min(14, 3 + Math.floor(clamped / 18));
+        goalTarget = gemCount;
+        const totalBlocks = Math.max(gemCount + 3, baseObstacles);
+        for (let i = 0; i < totalBlocks && i < coords.length; i++) {
+          const [r, c] = coords[i];
+          board[r][c] = {
+            colorIndex: Math.floor(rng() * NEON_COLORS.length),
+            gem: i < gemCount
+          };
+        }
+      } else if (goalType === 'ice') {
+        const iceCount = Math.min(16, 4 + Math.floor(clamped / 15));
+        goalTarget = iceCount;
+        const totalBlocks = Math.max(iceCount + 2, baseObstacles);
+        for (let i = 0; i < totalBlocks && i < coords.length; i++) {
+          const [r, c] = coords[i];
+          board[r][c] = {
+            colorIndex: Math.floor(rng() * NEON_COLORS.length),
+            ice: i < iceCount
+          };
+        }
+      }
+
+      return {
+        levelNum: clamped,
+        worldIndex,
+        goalType,
+        goalTarget,
+        board
+      };
+    }
+
+    // =========================================================================
+    // 3. Web Audio Sound Effects (Zero External Files)
     // =========================================================================
     let audioCtx = null;
 
@@ -956,7 +1329,7 @@
             o.start(now + idx * 0.05);
             o.stop(now + idx * 0.05 + 0.24);
           });
-        } else if (type === 'milestone') {
+        } else if (type === 'milestone' || type === 'victory') {
           const notes = [440, 554.37, 659.25, 880, 1108.73];
           notes.forEach((freq, idx) => {
             const o = audioCtx.createOscillator();
@@ -983,7 +1356,7 @@
     }
 
     // =========================================================================
-    // 3. Atmosphere & Localization Helpers
+    // 4. Atmosphere, Adventure HUD & Localization Helpers
     // =========================================================================
     function applyAtmosphereTheme() {
       const root = document.documentElement.style;
@@ -996,13 +1369,48 @@
         root.removeProperty('--accent');
       } else {
         document.body.classList.remove('theme-wood');
-        const atm = STAGE_ATMOSPHERES[state.stageIndex % STAGE_ATMOSPHERES.length];
+        const idx = state.mode === 'adventure'
+          ? Math.floor((state.adventure.currentLevel - 1) / 10)
+          : state.stageIndex;
+        const atm = STAGE_ATMOSPHERES[idx % STAGE_ATMOSPHERES.length];
         root.setProperty('--bg-main', atm.bgMain);
         root.setProperty('--bg-panel', atm.bgPanel);
         root.setProperty('--bg-board', atm.bgBoard);
         root.setProperty('--cell-empty', atm.cellEmpty);
         root.setProperty('--accent', atm.accent);
       }
+    }
+
+    function updateAdventureHud() {
+      const hud = document.getElementById('adventureHud');
+      if (state.mode !== 'adventure') {
+        hud.classList.remove('active');
+        return;
+      }
+      hud.classList.add('active');
+
+      const t = I18N[state.lang];
+      const adv = state.adventure;
+      const worldIdx = Math.floor((adv.currentLevel - 1) / 10);
+      const worldName = WORLD_NAMES[state.lang][worldIdx % WORLD_NAMES[state.lang].length];
+
+      document.getElementById('advLvlBadge').textContent = `${t.levelBadge} ${adv.currentLevel}/${TOTAL_ADVENTURE_LEVELS}`;
+      document.getElementById('advWorldLabel').textContent = worldName;
+
+      const iconMap = {
+        score: '🎯',
+        lines: '⚡',
+        gems: '💎',
+        ice: '❄️'
+      };
+      document.getElementById('advGoalIcon').textContent = iconMap[adv.goalType] || '🎯';
+
+      const currentVal = adv.goalType === 'score' ? state.score : adv.goalCurrent;
+      const clampedVal = Math.min(adv.goalTarget, currentVal);
+      document.getElementById('advGoalText').textContent = `${clampedVal} / ${adv.goalTarget}`;
+
+      const pct = Math.min(100, Math.round((clampedVal / Math.max(1, adv.goalTarget)) * 100));
+      document.getElementById('advProgressFill').style.width = `${pct}%`;
     }
 
     function applyTranslations() {
@@ -1016,7 +1424,7 @@
       document.getElementById('goLblScore').textContent = t.goScore;
       document.getElementById('goLblBest').textContent = t.goBest;
       document.getElementById('reviveRewardBtn').textContent = t.reviveBtn;
-      document.getElementById('playAgainBtn').textContent = t.playAgain;
+      document.getElementById('playAgainBtn').textContent = state.mode === 'adventure' ? t.retryLevel : t.playAgain;
       document.getElementById('adModalTitle').textContent = t.adTitle;
       document.getElementById('adModalSub').textContent = t.adSub;
       document.getElementById('restartModalTitle').textContent = t.restartTitle;
@@ -1032,6 +1440,13 @@
       document.getElementById('appVersionLabel').textContent = `${t.versionPrefix} ${APP_VERSION}`;
       document.getElementById('langBtn').textContent = state.lang.toUpperCase();
       document.getElementById('startLangBtn').textContent = state.lang.toUpperCase();
+      document.getElementById('winTitle').textContent = t.winTitle;
+      document.getElementById('winLblLevel').textContent = t.levelBadge;
+      document.getElementById('winLblScore').textContent = t.score;
+      document.getElementById('nextLevelBtn').textContent = t.nextLevelBtn;
+      document.getElementById('winMapBtn').textContent = t.winMapBtn;
+
+      updateAdventureHud();
     }
 
     function showBannerText(text) {
@@ -1044,7 +1459,135 @@
     }
 
     // =========================================================================
-    // 4. Core Board, Pieces & Placement Engine
+    // 5. Adventure Map UI & Level Start
+    // =========================================================================
+    function openLevelMapModal() {
+      const t = I18N[state.lang];
+      const unlocked = state.adventure.unlockedLevel;
+      document.getElementById('mapModalTitle').textContent = t.mapTitle;
+      document.getElementById('mapModalSub').textContent = t.mapSub.replace('{unlocked}', unlocked);
+      document.getElementById('playCurrentAdvBtn').textContent = t.playLevelBtn.replace('{lvl}', unlocked);
+
+      const listEl = document.getElementById('levelMapList');
+      listEl.innerHTML = '';
+
+      for (let w = 0; w < 20; w++) {
+        const startLvl = w * 10 + 1;
+        const endLvl = startLvl + 9;
+        const worldName = WORLD_NAMES[state.lang][w];
+
+        const section = document.createElement('div');
+        const header = document.createElement('div');
+        header.className = 'world-section-title';
+        header.innerHTML = `<span>${w + 1}. ${worldName}</span><span>${startLvl}-${endLvl}</span>`;
+        section.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'level-grid-5';
+
+        for (let lvl = startLvl; lvl <= endLvl; lvl++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lvl-node-btn';
+
+          if (lvl < unlocked) {
+            btn.classList.add('completed');
+            btn.innerHTML = `<span>${lvl}</span><span class="lvl-node-sub">⭐</span>`;
+          } else if (lvl === unlocked) {
+            btn.classList.add('current');
+            btn.innerHTML = `<span>${lvl}</span><span class="lvl-node-sub">▶</span>`;
+          } else {
+            btn.classList.add('locked');
+            btn.innerHTML = `<span>${lvl}</span><span class="lvl-node-sub">🔒</span>`;
+          }
+
+          if (lvl <= unlocked) {
+            btn.addEventListener('click', () => {
+              playTone('pick');
+              document.getElementById('levelMapModal').classList.remove('open');
+              document.getElementById('startScreen').classList.add('hidden');
+              startAdventureLevel(lvl);
+            });
+          }
+
+          grid.appendChild(btn);
+        }
+
+        section.appendChild(grid);
+        listEl.appendChild(section);
+      }
+
+      document.getElementById('levelMapModal').classList.add('open');
+    }
+
+    function startAdventureLevel(levelNum) {
+      const cfg = generateAdventureLevelConfig(levelNum);
+      state.mode = 'adventure';
+      state.adventure.currentLevel = cfg.levelNum;
+      state.adventure.goalType = cfg.goalType;
+      state.adventure.goalTarget = cfg.goalTarget;
+      state.adventure.goalCurrent = 0;
+      state.adventure.completed = false;
+
+      state.board = cfg.board;
+      state.score = 0;
+      state.combo = 0;
+      state.drag = null;
+      state.hoverPreview = null;
+
+      applyAtmosphereTheme();
+      applyTranslations();
+      document.getElementById('scoreVal').textContent = '0';
+      document.getElementById('bestVal').textContent = state.bestScore;
+      document.getElementById('gameOverModal').classList.remove('open');
+      document.getElementById('levelWinModal').classList.remove('open');
+
+      refillTray();
+      renderBoard();
+      renderTray();
+    }
+
+    function checkAdventureVictory() {
+      if (state.mode !== 'adventure' || state.adventure.completed) return false;
+
+      const adv = state.adventure;
+      const progress = adv.goalType === 'score' ? state.score : adv.goalCurrent;
+
+      if (progress >= adv.goalTarget) {
+        adv.completed = true;
+        playTone('victory');
+        spawnCelebrationBurst();
+
+        if (adv.currentLevel >= adv.unlockedLevel && adv.currentLevel < TOTAL_ADVENTURE_LEVELS) {
+          adv.unlockedLevel = adv.currentLevel + 1;
+          try {
+            localStorage.setItem(STORAGE_ADV_UNLOCKED_KEY, String(adv.unlockedLevel));
+          } catch (e) {}
+        }
+
+        const t = I18N[state.lang];
+        document.getElementById('winLevelVal').textContent = adv.currentLevel;
+        document.getElementById('winScoreVal').textContent = state.score;
+
+        const nextBtn = document.getElementById('nextLevelBtn');
+        if (adv.currentLevel >= TOTAL_ADVENTURE_LEVELS) {
+          document.getElementById('winSub').textContent = t.winSubAllDone;
+          nextBtn.style.display = 'none';
+        } else {
+          document.getElementById('winSub').textContent = t.winSub;
+          nextBtn.style.display = 'block';
+        }
+
+        setTimeout(() => {
+          document.getElementById('levelWinModal').classList.add('open');
+        }, 380);
+        return true;
+      }
+      return false;
+    }
+
+    // =========================================================================
+    // 6. Core Board, Pieces & Placement Engine
     // =========================================================================
     function createRandomPiece() {
       const matrix = PIECE_SHAPES[Math.floor(Math.random() * PIECE_SHAPES.length)];
@@ -1088,7 +1631,7 @@
       for (let r = 0; r < matrix.length; r++) {
         for (let c = 0; c < matrix[r].length; c++) {
           if (matrix[r][c]) {
-            temp[startR + r][startC + c] = 1;
+            temp[startR + r][startC + c] = { colorIndex: 0 };
           }
         }
       }
@@ -1120,18 +1663,21 @@
         } catch (e) {}
       }
 
-      const newStage = Math.floor(state.score / 2000);
-      if (newStage > prevStage) {
-        state.stageIndex = newStage;
-        applyAtmosphereTheme();
-        playTone('milestone');
-        const t = I18N[state.lang];
-        showBannerText(`✨ ${newStage * 2000} ${t.milestoneTitle}`);
-        spawnCelebrationBurst();
+      if (state.mode === 'classic') {
+        const newStage = Math.floor(state.score / 2000);
+        if (newStage > prevStage) {
+          state.stageIndex = newStage;
+          applyAtmosphereTheme();
+          playTone('milestone');
+          const t = I18N[state.lang];
+          showBannerText(`✨ ${newStage * 2000} ${t.milestoneTitle}`);
+          spawnCelebrationBurst();
+        }
       }
 
       document.getElementById('scoreVal').textContent = state.score;
       document.getElementById('bestVal').textContent = state.bestScore;
+      updateAdventureHud();
     }
 
     function placePieceOnBoard(slotIndex, startR, startC) {
@@ -1142,7 +1688,7 @@
       for (let r = 0; r < piece.matrix.length; r++) {
         for (let c = 0; c < piece.matrix[r].length; c++) {
           if (piece.matrix[r][c]) {
-            state.board[startR + r][startC + c] = piece.colorIndex;
+            state.board[startR + r][startC + c] = { colorIndex: piece.colorIndex };
             placedCells++;
           }
         }
@@ -1164,12 +1710,29 @@
           for (let r = 0; r < GRID_SIZE; r++) toClear.add(`${r},${c}`);
         });
 
+        let gemsCollected = 0;
+        let iceBroken = 0;
+
         toClear.forEach(key => {
           const [rr, cc] = key.split(',').map(Number);
-          const cIdx = state.board[rr][cc];
-          if (cIdx !== null) spawnCellParticles(rr, cc, getPieceColor(cIdx));
+          const cellObj = state.board[rr][cc];
+          if (cellObj !== null) {
+            spawnCellParticles(rr, cc, getPieceColor(cellObj.colorIndex));
+            if (cellObj.gem) gemsCollected++;
+            if (cellObj.ice) iceBroken++;
+          }
           state.board[rr][cc] = null;
         });
+
+        if (state.mode === 'adventure') {
+          if (state.adventure.goalType === 'lines') {
+            state.adventure.goalCurrent += clearedLines;
+          } else if (state.adventure.goalType === 'gems') {
+            state.adventure.goalCurrent += gemsCollected;
+          } else if (state.adventure.goalType === 'ice') {
+            state.adventure.goalCurrent += iceBroken;
+          }
+        }
 
         const lineBonus = clearedLines * 100 * clearedLines + (state.combo > 1 ? state.combo * 50 : 0);
         addScore(placedCells * 10 + lineBonus);
@@ -1192,11 +1755,16 @@
 
       renderBoard();
       renderTray();
-      checkGameOver();
+      updateAdventureHud();
+
+      if (!checkAdventureVictory()) {
+        checkGameOver();
+      }
       return true;
     }
 
     function checkGameOver() {
+      if (state.mode === 'adventure' && state.adventure.completed) return;
       const remaining = state.tray.filter(Boolean);
       if (remaining.length === 0) return;
       const anyFits = remaining.some(p => canPieceFitAnywhere(p));
@@ -1209,7 +1777,7 @@
     }
 
     // =========================================================================
-    // 5. Particle Effects Canvas
+    // 7. Particle Effects Canvas
     // =========================================================================
     function spawnCellParticles(row, col, color) {
       const canvas = document.getElementById('fxCanvas');
@@ -1282,7 +1850,7 @@
     }
 
     // =========================================================================
-    // 6. Board & Tray Rendering + Unified Pointer Drag-and-Drop Engine
+    // 8. Board & Tray Rendering + Unified Pointer Drag-and-Drop Engine
     // =========================================================================
     function renderBoard() {
       const grid = document.getElementById('boardGrid');
@@ -1314,11 +1882,17 @@
           const cell = document.createElement('div');
           cell.className = 'cell';
           const key = `${r},${c}`;
-          const val = state.board[r][c];
+          const cellObj = state.board[r][c];
 
-          if (val !== null) {
+          if (cellObj !== null) {
             cell.classList.add('filled');
-            cell.style.backgroundColor = getPieceColor(val);
+            cell.style.backgroundColor = getPieceColor(cellObj.colorIndex);
+            if (cellObj.ice) {
+              cell.classList.add('ice-cell');
+              cell.textContent = '❄️';
+            } else if (cellObj.gem) {
+              cell.textContent = '💎';
+            }
           } else if (ghostSet.has(key)) {
             cell.classList.add('filled', 'ghost-valid');
             cell.style.backgroundColor = ghostColor;
@@ -1399,7 +1973,6 @@
       const totalW = cols * cellW + (cols - 1) * GRID_GAP;
       const totalH = rows * cellH + (rows - 1) * GRID_GAP;
 
-      // Lift slightly on touch so thumb doesn't cover piece; keep centered under cursor on mouse
       const liftY = pointerType === 'touch' ? 46 : 0;
 
       state.drag = {
@@ -1452,7 +2025,6 @@
       if (!state.drag) return;
       const { piece, totalW, totalH, liftY } = state.drag;
 
-      // Exact top-left position of the dragged block in viewport coordinates
       const blockLeft = clientX - totalW / 2;
       const blockTop = clientY - totalH / 2 - liftY;
 
@@ -1467,7 +2039,6 @@
       let targetC = Math.round((blockLeft - rect.left) / strideX);
       let targetR = Math.round((blockTop - rect.top) / strideY);
 
-      // Gentle edge magnet snap within half a cell of the board border
       if (targetR === -1 && blockTop + totalH > rect.top + strideY * 0.35) targetR = 0;
       if (targetC === -1 && blockLeft + totalW > rect.left + strideX * 0.35) targetC = 0;
       if (targetR + rows === GRID_SIZE + 1 && blockTop < rect.bottom - strideY * 0.35) targetR = GRID_SIZE - rows;
@@ -1510,7 +2081,7 @@
     }
 
     // =========================================================================
-    // 7. Rewarded Ad Flow & Game Lifecycle
+    // 9. Rewarded Ad Flow & Classic Game Lifecycle
     // =========================================================================
     function triggerSimulatedRewardedAd(onRewardGranted) {
       const modal = document.getElementById('rewardAdModal');
@@ -1540,7 +2111,8 @@
       requestAnimationFrame(step);
     }
 
-    function startNewGame() {
+    function startNewClassicGame() {
+      state.mode = 'classic';
       state.board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
       state.score = 0;
       state.combo = 0;
@@ -1548,31 +2120,30 @@
       state.drag = null;
       state.hoverPreview = null;
       applyAtmosphereTheme();
+      applyTranslations();
       document.getElementById('scoreVal').textContent = '0';
       document.getElementById('bestVal').textContent = state.bestScore;
       document.getElementById('gameOverModal').classList.remove('open');
+      document.getElementById('levelWinModal').classList.remove('open');
       refillTray();
       renderBoard();
       renderTray();
     }
 
     // =========================================================================
-    // 8. Wire Up All UI Buttons & Unified Pointer Events
+    // 10. Wire Up All UI Buttons & Unified Pointer Events
     // =========================================================================
     function bindAllEvents() {
       // Start Menu Buttons
       document.getElementById('btnModeClassic').addEventListener('click', () => {
         playTone('pick');
         document.getElementById('startScreen').classList.add('hidden');
-        startNewGame();
+        startNewClassicGame();
       });
 
       document.getElementById('btnModeAdventure').addEventListener('click', () => {
         playTone('pick');
-        const t = I18N[state.lang];
-        document.getElementById('comingSoonIcon').textContent = '🗺️';
-        document.getElementById('comingSoonTitle').textContent = t.menuAdventure;
-        document.getElementById('comingSoonModal').classList.add('open');
+        openLevelMapModal();
       });
 
       document.getElementById('btnModeMoreGames').addEventListener('click', () => {
@@ -1585,6 +2156,35 @@
 
       document.getElementById('closeComingSoonBtn').addEventListener('click', () => {
         document.getElementById('comingSoonModal').classList.remove('open');
+      });
+
+      // Adventure Map & Victory Controls
+      document.getElementById('openLevelMapBtn').addEventListener('click', () => {
+        playTone('pick');
+        openLevelMapModal();
+      });
+
+      document.getElementById('closeLevelMapBtn').addEventListener('click', () => {
+        document.getElementById('levelMapModal').classList.remove('open');
+      });
+
+      document.getElementById('playCurrentAdvBtn').addEventListener('click', () => {
+        playTone('pick');
+        document.getElementById('levelMapModal').classList.remove('open');
+        document.getElementById('startScreen').classList.add('hidden');
+        startAdventureLevel(state.adventure.unlockedLevel);
+      });
+
+      document.getElementById('nextLevelBtn').addEventListener('click', () => {
+        playTone('pick');
+        const nextLvl = Math.min(TOTAL_ADVENTURE_LEVELS, state.adventure.currentLevel + 1);
+        startAdventureLevel(nextLvl);
+      });
+
+      document.getElementById('winMapBtn').addEventListener('click', () => {
+        playTone('pick');
+        document.getElementById('levelWinModal').classList.remove('open');
+        openLevelMapModal();
       });
 
       // Home Button in HUD
@@ -1625,7 +2225,11 @@
 
       document.getElementById('confirmRestartYesBtn').addEventListener('click', () => {
         document.getElementById('restartConfirmModal').classList.remove('open');
-        startNewGame();
+        if (state.mode === 'adventure') {
+          startAdventureLevel(state.adventure.currentLevel);
+        } else {
+          startNewClassicGame();
+        }
       });
 
       document.getElementById('confirmRestartNoBtn').addEventListener('click', () => {
@@ -1642,13 +2246,16 @@
         });
       });
 
-      // Rewarded Ad: Revive (Clear 4x4 Center)
+      // Rewarded Ad: Revive (Clear 4x4 Center without erasing gem/ice targets unfairly)
       document.getElementById('reviveRewardBtn').addEventListener('click', () => {
         triggerSimulatedRewardedAd(() => {
           document.getElementById('gameOverModal').classList.remove('open');
           for (let r = 2; r <= 5; r++) {
             for (let c = 2; c <= 5; c++) {
-              state.board[r][c] = null;
+              const cellObj = state.board[r][c];
+              if (cellObj && !cellObj.gem && !cellObj.ice) {
+                state.board[r][c] = null;
+              }
             }
           }
           refillTray();
@@ -1659,10 +2266,14 @@
       });
 
       document.getElementById('playAgainBtn').addEventListener('click', () => {
-        startNewGame();
+        if (state.mode === 'adventure') {
+          startAdventureLevel(state.adventure.currentLevel);
+        } else {
+          startNewClassicGame();
+        }
       });
 
-      // Unified Pointer Events on Tray Slots (Works identically for Touch, Mouse & Canvas Preview)
+      // Unified Pointer Events on Tray Slots
       document.querySelectorAll('.tray-slot').forEach((slotEl) => {
         const slotIndex = Number(slotEl.dataset.slot);
 
@@ -1693,7 +2304,6 @@
         });
       });
 
-      // Fallback window listeners if pointer capture isn't supported
       window.addEventListener('pointermove', (e) => {
         if (state.drag && state.drag.pointerId === e.pointerId) {
           updateDragPosition(e.clientX, e.clientY);
@@ -1708,18 +2318,23 @@
     }
 
     // =========================================================================
-    // 9. Bootstrap on Load
+    // 11. Bootstrap on Load
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const savedBest = Number(localStorage.getItem(STORAGE_BEST_KEY) || '0');
         if (!Number.isNaN(savedBest)) state.bestScore = savedBest;
+
+        const savedUnlocked = Number(localStorage.getItem(STORAGE_ADV_UNLOCKED_KEY) || '1');
+        if (!Number.isNaN(savedUnlocked) && savedUnlocked >= 1 && savedUnlocked <= TOTAL_ADVENTURE_LEVELS) {
+          state.adventure.unlockedLevel = savedUnlocked;
+        }
       } catch (e) {}
 
       applyAtmosphereTheme();
       applyTranslations();
       bindAllEvents();
-      startNewGame();
+      startNewClassicGame();
       runParticleLoop();
     });
   </script>
