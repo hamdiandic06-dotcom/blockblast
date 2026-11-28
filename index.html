@@ -6,11 +6,10 @@
   <meta name="theme-color" content="#090d16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Block Blast Pro" />
-  <title>Block Blast Pro — Blok Yerleştirme Bulmacası</title>
+  <title>Block Blast Pro — Neon &amp; Ahşap Blok Bulmacası</title>
 
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <link id="favicon-icon" rel="icon" type="image/svg+xml" href="" />
-  <link rel="manifest" href="./manifest.json" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -45,6 +44,7 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
@@ -56,7 +56,7 @@
       overflow: hidden;
       background-color: var(--bg-main);
       color: var(--text-main);
-      touch-action: manipulation;
+      touch-action: none;
       transition: background-color 0.65s ease, color 0.35s ease;
     }
 
@@ -104,7 +104,7 @@
       border: 1px solid var(--cell-border);
       border-radius: 14px;
       padding: 6px 12px;
-      min-width: 84px;
+      min-width: 82px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
@@ -200,25 +200,15 @@
     }
 
     .cell.ghost-valid {
-      opacity: 0.45;
-      transform: scale(0.94);
+      opacity: 0.48;
+      transform: scale(0.95);
     }
 
     .cell.will-clear {
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.9), inset 0 0 0 2px #fde047 !important;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.95), inset 0 0 0 2px #fde047 !important;
       filter: brightness(1.38);
       transform: scale(1.04);
       z-index: 4;
-    }
-
-    .cell.clear-anim {
-      animation: cellPop 0.32s ease-out forwards;
-    }
-
-    @keyframes cellPop {
-      0% { transform: scale(1); filter: brightness(1.8); }
-      50% { transform: scale(1.16); filter: brightness(2.2); }
-      100% { transform: scale(0.1); opacity: 0; }
     }
 
     #fxCanvas {
@@ -236,7 +226,7 @@
       top: 42%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.7);
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 900;
       color: #fde047;
       text-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
@@ -247,7 +237,7 @@
     }
 
     .combo-banner.show {
-      animation: comboFloat 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: comboFloat 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes comboFloat {
@@ -286,18 +276,23 @@
       transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
+    .tray-slot:active {
+      cursor: grabbing;
+    }
+
     .tray-slot.dragging {
-      opacity: 0.22;
-      transform: scale(0.9);
+      opacity: 0.2;
+      transform: scale(0.88);
     }
 
     .tray-slot.unplayable {
-      opacity: 0.42;
+      opacity: 0.4;
     }
 
     .mini-grid {
       display: grid;
       gap: 2px;
+      pointer-events: none;
     }
 
     .mini-cell {
@@ -310,20 +305,20 @@
       box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.4), inset 0 -2px 2px rgba(0, 0, 0, 0.3);
     }
 
-    /* Dragged Floating Piece (Anchored at top-left of piece for exact grid alignment) */
+    /* Dragged Floating Piece (Directly positioned via left/top in px, zero transform offset conflict) */
     #dragLayer {
       position: fixed;
-      left: 0;
-      top: 0;
+      left: 0px;
+      top: 0px;
       pointer-events: none;
       z-index: 60;
       display: none;
-      will-change: transform;
+      transform: none;
     }
 
     .drag-grid {
       display: grid;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.6));
     }
 
     /* Rewarded Ad Booster & AdMob Banner Slot */
@@ -370,7 +365,7 @@
       letter-spacing: 0.04em;
     }
 
-    /* Modals (Game Over & Rewarded Ad Simulation) */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -487,7 +482,7 @@
       background: var(--bg-panel);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 28px;
-      padding: 26px 22px;
+      padding: 24px 22px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       display: flex;
@@ -516,9 +511,9 @@
     }
 
     .mini-hero-art {
-      width: 132px;
-      height: 132px;
-      margin: 18px 0 20px;
+      width: 128px;
+      height: 128px;
+      margin: 16px 0 18px;
       border-radius: 26px;
       background: rgba(15, 23, 42, 0.65);
       border: 2px solid rgba(255, 255, 255, 0.1);
@@ -537,7 +532,7 @@
 
     .menu-btn {
       width: 100%;
-      height: 52px;
+      height: 50px;
       border-radius: 16px;
       border: none;
       font-size: 15px;
@@ -571,7 +566,7 @@
     }
 
     .app-version-tag {
-      margin-top: 16px;
+      margin-top: 14px;
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -593,7 +588,7 @@
 
       <!-- Compact Mini Game Artwork SVG -->
       <div class="mini-hero-art">
-        <svg viewBox="0 0 120 120" width="98" height="98" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 120 120" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
           <rect x="8" y="8" width="104" height="104" rx="18" fill="#0f172a" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
           <rect x="18" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
           <rect x="48" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
@@ -626,7 +621,7 @@
         </button>
       </div>
 
-      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.9</div>
+      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.1.0</div>
     </div>
   </div>
 
@@ -714,7 +709,7 @@
     </div>
   </div>
 
-  <!-- Simulated Rewarded Ad Modal (Ready to swap with AdMob Rewarded SDK) -->
+  <!-- Simulated Rewarded Ad Modal -->
   <div id="rewardAdModal" class="modal-backdrop">
     <div class="modal-card">
       <div style="font-size: 34px; margin-bottom: 6px;">📺</div>
@@ -757,12 +752,12 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.0.9';
+    const APP_VERSION = 'v1.1.0';
 
     // =========================================================================
-    // 0. App Icon & Service Worker Setup (PWABuilder & APK Ready)
+    // 0. App Icon Setup (Inline SVG Data URI)
     // =========================================================================
-    (function setupAppIconsAndSW() {
+    (function setupAppIcons() {
       const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <rect width="512" height="512" rx="112" fill="#090d16"/>
         <rect x="64" y="64" width="114" height="114" rx="26" fill="#38bdf8"/>
@@ -779,10 +774,6 @@
       const favIcon = document.getElementById('favicon-icon');
       if (appleIcon) appleIcon.href = iconUrl;
       if (favIcon) favIcon.href = iconUrl;
-
-      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
     })();
 
     // =========================================================================
@@ -815,7 +806,6 @@
         comingSoonSub: 'Bu bölüm çok yakında yeni güncelleme ile eklenecek!',
         comingSoonOk: 'Tamam',
         milestoneTitle: 'PUAN AŞAMASI!',
-        milestoneSub: 'YENİ ATMOSFER',
         versionPrefix: 'Sürüm'
       },
       en: {
@@ -844,7 +834,6 @@
         comingSoonSub: 'This section is coming soon in a future update!',
         comingSoonOk: 'OK',
         milestoneTitle: 'POINT MILESTONE!',
-        milestoneSub: 'NEW ATMOSPHERE',
         versionPrefix: 'Version'
       }
     };
@@ -1293,7 +1282,7 @@
     }
 
     // =========================================================================
-    // 6. Board & Tray Rendering + Exact Synchronized Touch/Mouse Drag
+    // 6. Board & Tray Rendering + Unified Pointer Drag-and-Drop Engine
     // =========================================================================
     function renderBoard() {
       const grid = document.getElementById('boardGrid');
@@ -1378,35 +1367,50 @@
       });
     }
 
-    function getBoardMetrics() {
+    function getExactGridMetrics() {
       const boardGrid = document.getElementById('boardGrid');
       const rect = boardGrid.getBoundingClientRect();
-      const strideX = rect.width / GRID_SIZE;
-      const strideY = rect.height / GRID_SIZE;
-      const cellW = Math.max(16, strideX - GRID_GAP);
-      const cellH = Math.max(16, strideY - GRID_GAP);
-      return { rect, strideX, strideY, cellW, cellH };
+      const firstCell = boardGrid.children[0];
+      const cellRect = firstCell ? firstCell.getBoundingClientRect() : null;
+
+      const cellW = cellRect ? cellRect.width : (rect.width - GRID_GAP * (GRID_SIZE - 1)) / GRID_SIZE;
+      const cellH = cellRect ? cellRect.height : (rect.height - GRID_GAP * (GRID_SIZE - 1)) / GRID_SIZE;
+      const strideX = cellW + GRID_GAP;
+      const strideY = cellH + GRID_GAP;
+
+      return { rect, cellW, cellH, strideX, strideY };
     }
 
-    function startPieceDrag(slotIndex, clientX, clientY) {
+    function startPieceDrag(slotIndex, clientX, clientY, pointerType, pointerId, captureEl) {
       const piece = state.tray[slotIndex];
       if (!piece) return;
 
       playTone('pick');
 
-      const { cellW, cellH } = getBoardMetrics();
+      if (captureEl && captureEl.setPointerCapture && pointerId !== undefined) {
+        try {
+          captureEl.setPointerCapture(pointerId);
+        } catch (err) {}
+      }
+
+      const { cellW, cellH, strideX, strideY } = getExactGridMetrics();
       const rows = piece.matrix.length;
       const cols = piece.matrix[0].length;
       const totalW = cols * cellW + (cols - 1) * GRID_GAP;
       const totalH = rows * cellH + (rows - 1) * GRID_GAP;
 
-      // Parmağın bloğu kapatmaması için sabit ve dengeli dikey boşluk
-      const liftY = 58;
+      // Lift slightly on touch so thumb doesn't cover piece; keep centered under cursor on mouse
+      const liftY = pointerType === 'touch' ? 46 : 0;
+
       state.drag = {
         slotIndex,
         piece,
+        pointerId,
+        captureEl,
         cellW,
         cellH,
+        strideX,
+        strideY,
         totalW,
         totalH,
         liftY
@@ -1446,47 +1450,56 @@
 
     function updateDragPosition(clientX, clientY) {
       if (!state.drag) return;
-      const { piece, strideX, strideY, totalW, totalH, liftY } = state.drag;
+      const { piece, totalW, totalH, liftY } = state.drag;
 
-      // Ekranda çizilen bloğun tam sol-üst köşe koordinatı
+      // Exact top-left position of the dragged block in viewport coordinates
       const blockLeft = clientX - totalW / 2;
       const blockTop = clientY - totalH / 2 - liftY;
 
       const dragLayer = document.getElementById('dragLayer');
-      dragLayer.style.transform = `translate3d(${blockLeft}px, ${blockTop}px, 0)`;
+      dragLayer.style.left = `${blockLeft}px`;
+      dragLayer.style.top = `${blockTop}px`;
 
-      const { rect } = getBoardMetrics();
+      const { rect, strideX, strideY } = getExactGridMetrics();
       const rows = piece.matrix.length;
       const cols = piece.matrix[0].length;
 
-      // Bloğun sol-üst köşesinin ızgaraya göre satır/sütun karşılığı
       let targetC = Math.round((blockLeft - rect.left) / strideX);
       let targetR = Math.round((blockTop - rect.top) / strideY);
 
-      // Tahta sınırlarına 1 hücrelik esneklik (magnet snap)
-      if (targetR === -1 && blockTop + totalH > rect.top + strideY * 0.4) targetR = 0;
-      if (targetC === -1 && blockLeft + totalW > rect.left + strideX * 0.4) targetC = 0;
-      if (targetR + rows === GRID_SIZE + 1 && blockTop < rect.bottom - strideY * 0.4) targetR = GRID_SIZE - rows;
-      if (targetC + cols === GRID_SIZE + 1 && blockLeft < rect.right - strideX * 0.4) targetC = GRID_SIZE - cols;
+      // Gentle edge magnet snap within half a cell of the board border
+      if (targetR === -1 && blockTop + totalH > rect.top + strideY * 0.35) targetR = 0;
+      if (targetC === -1 && blockLeft + totalW > rect.left + strideX * 0.35) targetC = 0;
+      if (targetR + rows === GRID_SIZE + 1 && blockTop < rect.bottom - strideY * 0.35) targetR = GRID_SIZE - rows;
+      if (targetC + cols === GRID_SIZE + 1 && blockLeft < rect.right - strideX * 0.35) targetC = GRID_SIZE - cols;
 
+      const prev = state.hoverPreview;
       if (canPlacePiece(piece.matrix, targetR, targetC)) {
-        state.hoverPreview = { r: targetR, c: targetC, piece };
-      } else {
+        if (!prev || prev.r !== targetR || prev.c !== targetC) {
+          state.hoverPreview = { r: targetR, c: targetC, piece };
+          renderBoard();
+        }
+      } else if (prev !== null) {
         state.hoverPreview = null;
+        renderBoard();
       }
-      renderBoard();
     }
 
     function endPieceDrag() {
       if (!state.drag) return;
-      const { slotIndex } = state.drag;
+      const { slotIndex, pointerId, captureEl } = state.drag;
       const preview = state.hoverPreview;
+
+      if (captureEl && captureEl.releasePointerCapture && pointerId !== undefined) {
+        try {
+          captureEl.releasePointerCapture(pointerId);
+        } catch (err) {}
+      }
 
       state.drag = null;
       state.hoverPreview = null;
       const dragLayer = document.getElementById('dragLayer');
       dragLayer.style.display = 'none';
-      dragLayer.style.transform = 'translate3d(0, 0, 0)';
 
       if (preview) {
         placePieceOnBoard(slotIndex, preview.r, preview.c);
@@ -1544,7 +1557,7 @@
     }
 
     // =========================================================================
-    // 8. Wire Up All UI Buttons & Touch/Pointer Events
+    // 8. Wire Up All UI Buttons & Unified Pointer Events
     // =========================================================================
     function bindAllEvents() {
       // Start Menu Buttons
@@ -1649,38 +1662,49 @@
         startNewGame();
       });
 
-      // Tray Drag Events (Touch + Mouse)
+      // Unified Pointer Events on Tray Slots (Works identically for Touch, Mouse & Canvas Preview)
       document.querySelectorAll('.tray-slot').forEach((slotEl) => {
         const slotIndex = Number(slotEl.dataset.slot);
 
-        slotEl.addEventListener('touchstart', (e) => {
-          if (e.touches.length > 0) {
-            e.preventDefault();
-            startPieceDrag(slotIndex, e.touches[0].clientX, e.touches[0].clientY);
-          }
-        }, { passive: false });
-
-        slotEl.addEventListener('mousedown', (e) => {
+        slotEl.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
           e.preventDefault();
-          startPieceDrag(slotIndex, e.clientX, e.clientY);
+          startPieceDrag(slotIndex, e.clientX, e.clientY, e.pointerType, e.pointerId, slotEl);
+        });
+
+        slotEl.addEventListener('pointermove', (e) => {
+          if (state.drag && state.drag.pointerId === e.pointerId) {
+            e.preventDefault();
+            updateDragPosition(e.clientX, e.clientY);
+          }
+        });
+
+        slotEl.addEventListener('pointerup', (e) => {
+          if (state.drag && state.drag.pointerId === e.pointerId) {
+            e.preventDefault();
+            endPieceDrag();
+          }
+        });
+
+        slotEl.addEventListener('pointercancel', (e) => {
+          if (state.drag && state.drag.pointerId === e.pointerId) {
+            endPieceDrag();
+          }
         });
       });
 
-      window.addEventListener('touchmove', (e) => {
-        if (state.drag && e.touches.length > 0) {
-          e.preventDefault();
-          updateDragPosition(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: false });
-
-      window.addEventListener('mousemove', (e) => {
-        if (state.drag) {
+      // Fallback window listeners if pointer capture isn't supported
+      window.addEventListener('pointermove', (e) => {
+        if (state.drag && state.drag.pointerId === e.pointerId) {
           updateDragPosition(e.clientX, e.clientY);
         }
       });
 
-      window.addEventListener('touchend', endPieceDrag);
-      window.addEventListener('mouseup', endPieceDrag);
+      window.addEventListener('pointerup', (e) => {
+        if (state.drag && state.drag.pointerId === e.pointerId) {
+          endPieceDrag();
+        }
+      });
     }
 
     // =========================================================================
