@@ -626,7 +626,7 @@
         </button>
       </div>
 
-      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.8</div>
+      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.9</div>
     </div>
   </div>
 
@@ -757,7 +757,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.0.8';
+    const APP_VERSION = 'v1.0.9';
 
     // =========================================================================
     // 0. App Icon & Service Worker Setup (PWABuilder & APK Ready)
@@ -1400,8 +1400,8 @@
       const totalW = cols * cellW + (cols - 1) * GRID_GAP;
       const totalH = rows * cellH + (rows - 1) * GRID_GAP;
 
-      // Lift piece slightly above finger on touch screens while keeping exact top-left reference
-      const liftY = Math.max(54, cellH * 1.45);
+      // Parmağın bloğu kapatmaması için sabit ve dengeli dikey boşluk
+      const liftY = 58;
       state.drag = {
         slotIndex,
         piece,
@@ -1448,20 +1448,26 @@
       if (!state.drag) return;
       const { piece, strideX, strideY, totalW, totalH, liftY } = state.drag;
 
-      // Exact top-left coordinate of the floating block on screen
+      // Ekranda çizilen bloğun tam sol-üst köşe koordinatı
       const blockLeft = clientX - totalW / 2;
-      const blockTop = clientY - totalH - liftY;
+      const blockTop = clientY - totalH / 2 - liftY;
 
       const dragLayer = document.getElementById('dragLayer');
       dragLayer.style.transform = `translate3d(${blockLeft}px, ${blockTop}px, 0)`;
 
       const { rect } = getBoardMetrics();
-      const relX = blockLeft - rect.left;
-      const relY = blockTop - rect.top;
+      const rows = piece.matrix.length;
+      const cols = piece.matrix[0].length;
 
-      // Round relative to cell stride so finger-to-ghost alignment matches 1:1
-      const targetC = Math.round(relX / strideX);
-      const targetR = Math.round(relY / strideY);
+      // Bloğun sol-üst köşesinin ızgaraya göre satır/sütun karşılığı
+      let targetC = Math.round((blockLeft - rect.left) / strideX);
+      let targetR = Math.round((blockTop - rect.top) / strideY);
+
+      // Tahta sınırlarına 1 hücrelik esneklik (magnet snap)
+      if (targetR === -1 && blockTop + totalH > rect.top + strideY * 0.4) targetR = 0;
+      if (targetC === -1 && blockLeft + totalW > rect.left + strideX * 0.4) targetC = 0;
+      if (targetR + rows === GRID_SIZE + 1 && blockTop < rect.bottom - strideY * 0.4) targetR = GRID_SIZE - rows;
+      if (targetC + cols === GRID_SIZE + 1 && blockLeft < rect.right - strideX * 0.4) targetC = GRID_SIZE - cols;
 
       if (canPlacePiece(piece.matrix, targetR, targetC)) {
         state.hoverPreview = { r: targetR, c: targetC, piece };
