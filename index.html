@@ -310,18 +310,19 @@
       box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.4), inset 0 -2px 2px rgba(0, 0, 0, 0.3);
     }
 
-    /* Dragged Floating Piece */
+    /* Dragged Floating Piece (Anchored at top-left of piece for exact grid alignment) */
     #dragLayer {
       position: fixed;
+      left: 0;
+      top: 0;
       pointer-events: none;
       z-index: 60;
       display: none;
-      transform: translate(-50%, -115%);
+      will-change: transform;
     }
 
     .drag-grid {
       display: grid;
-      gap: 4px;
       filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
     }
 
@@ -594,7 +595,6 @@
       <div class="mini-hero-art">
         <svg viewBox="0 0 120 120" width="98" height="98" xmlns="http://www.w3.org/2000/svg">
           <rect x="8" y="8" width="104" height="104" rx="18" fill="#0f172a" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <!-- Mini 3x3 colorful block illustration -->
           <rect x="18" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
           <rect x="48" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
           <rect x="78" y="18" width="24" height="24" rx="6" fill="#1e293b"/>
@@ -626,7 +626,7 @@
         </button>
       </div>
 
-      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.7</div>
+      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.0.8</div>
     </div>
   </div>
 
@@ -757,7 +757,7 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.0.7';
+    const APP_VERSION = 'v1.0.8';
 
     // =========================================================================
     // 0. App Icon & Service Worker Setup (PWABuilder & APK Ready)
@@ -850,12 +850,12 @@
     };
 
     const NEON_COLORS = [
-      '#38bdf8', // Sky Cyan
-      '#fb7185', // Rose Pink
-      '#34d399', // Emerald Mint
-      '#fbbf24', // Amber Gold
-      '#a78bfa', // Violet Purple
-      '#f97316'  // Vibrant Orange
+      '#38bdf8',
+      '#fb7185',
+      '#34d399',
+      '#fbbf24',
+      '#a78bfa',
+      '#f97316'
     ];
 
     const WOOD_COLORS = [
@@ -900,6 +900,7 @@
     ];
 
     const GRID_SIZE = 8;
+    const GRID_GAP = 4;
     const STORAGE_BEST_KEY = 'block_blast_pro_best_v1';
 
     const state = {
@@ -1292,7 +1293,7 @@
     }
 
     // =========================================================================
-    // 6. Board & Tray Rendering + Touch/Mouse Drag-and-Drop
+    // 6. Board & Tray Rendering + Exact Synchronized Touch/Mouse Drag
     // =========================================================================
     function renderBoard() {
       const grid = document.getElementById('boardGrid');
@@ -1377,33 +1378,57 @@
       });
     }
 
+    function getBoardMetrics() {
+      const boardGrid = document.getElementById('boardGrid');
+      const rect = boardGrid.getBoundingClientRect();
+      const strideX = rect.width / GRID_SIZE;
+      const strideY = rect.height / GRID_SIZE;
+      const cellW = Math.max(16, strideX - GRID_GAP);
+      const cellH = Math.max(16, strideY - GRID_GAP);
+      return { rect, strideX, strideY, cellW, cellH };
+    }
+
     function startPieceDrag(slotIndex, clientX, clientY) {
       const piece = state.tray[slotIndex];
       if (!piece) return;
 
       playTone('pick');
-      state.drag = { slotIndex, piece };
+
+      const { cellW, cellH } = getBoardMetrics();
+      const rows = piece.matrix.length;
+      const cols = piece.matrix[0].length;
+      const totalW = cols * cellW + (cols - 1) * GRID_GAP;
+      const totalH = rows * cellH + (rows - 1) * GRID_GAP;
+
+      // Lift piece slightly above finger on touch screens while keeping exact top-left reference
+      const liftY = Math.max(54, cellH * 1.45);
+      state.drag = {
+        slotIndex,
+        piece,
+        cellW,
+        cellH,
+        totalW,
+        totalH,
+        liftY
+      };
 
       const slotEl = document.querySelector(`.tray-slot[data-slot="${slotIndex}"]`);
       if (slotEl) slotEl.classList.add('dragging');
 
       const dragLayer = document.getElementById('dragLayer');
-      const boardFrame = document.getElementById('boardFrame');
-      const cellSize = Math.max(26, Math.floor((boardFrame.clientWidth - 44) / GRID_SIZE));
-
-      const rows = piece.matrix.length;
-      const cols = piece.matrix[0].length;
       const color = getPieceColor(piece.colorIndex);
 
       const grid = document.createElement('div');
       grid.className = 'drag-grid';
-      grid.style.gridTemplateColumns = `repeat(${cols}, ${cellSize}px)`;
+      grid.style.gridTemplateColumns = `repeat(${cols}, ${cellW}px)`;
+      grid.style.gridTemplateRows = `repeat(${rows}, ${cellH}px)`;
+      grid.style.gap = `${GRID_GAP}px`;
 
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const cell = document.createElement('div');
-          cell.style.width = `${cellSize}px`;
-          cell.style.height = `${cellSize}px`;
+          cell.style.width = `${cellW}px`;
+          cell.style.height = `${cellH}px`;
           cell.style.borderRadius = '7px';
           if (piece.matrix[r][c]) {
             cell.style.backgroundColor = color;
@@ -1421,23 +1446,22 @@
 
     function updateDragPosition(clientX, clientY) {
       if (!state.drag) return;
+      const { piece, strideX, strideY, totalW, totalH, liftY } = state.drag;
+
+      // Exact top-left coordinate of the floating block on screen
+      const blockLeft = clientX - totalW / 2;
+      const blockTop = clientY - totalH - liftY;
+
       const dragLayer = document.getElementById('dragLayer');
-      dragLayer.style.left = `${clientX}px`;
-      dragLayer.style.top = `${clientY}px`;
+      dragLayer.style.transform = `translate3d(${blockLeft}px, ${blockTop}px, 0)`;
 
-      const boardGrid = document.getElementById('boardGrid');
-      const rect = boardGrid.getBoundingClientRect();
-      const cellW = rect.width / GRID_SIZE;
-      const cellH = rect.height / GRID_SIZE;
+      const { rect } = getBoardMetrics();
+      const relX = blockLeft - rect.left;
+      const relY = blockTop - rect.top;
 
-      const piece = state.drag.piece;
-      const rows = piece.matrix.length;
-      const cols = piece.matrix[0].length;
-
-      // Offset upward slightly so finger doesn't cover the block on mobile
-      const visualCenterY = clientY - rect.height * 0.22;
-      const targetR = Math.round((visualCenterY - rect.top) / cellH - rows / 2);
-      const targetC = Math.round((clientX - rect.left) / cellW - cols / 2);
+      // Round relative to cell stride so finger-to-ghost alignment matches 1:1
+      const targetC = Math.round(relX / strideX);
+      const targetR = Math.round(relY / strideY);
 
       if (canPlacePiece(piece.matrix, targetR, targetC)) {
         state.hoverPreview = { r: targetR, c: targetC, piece };
@@ -1454,7 +1478,9 @@
 
       state.drag = null;
       state.hoverPreview = null;
-      document.getElementById('dragLayer').style.display = 'none';
+      const dragLayer = document.getElementById('dragLayer');
+      dragLayer.style.display = 'none';
+      dragLayer.style.transform = 'translate3d(0, 0, 0)';
 
       if (preview) {
         placePieceOnBoard(slotIndex, preview.r, preview.c);
