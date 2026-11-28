@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="Block Blast Pro" />
   <title>Block Blast Pro — Neon &amp; Ahşap Blok Bulmacası</title>
 
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-  <link id="favicon-icon" rel="icon" type="image/svg+xml" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="./icon-192.png" />
+  <link id="favicon-icon" rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -758,18 +759,25 @@
       <!-- Compact Mini Game Artwork SVG -->
       <div class="mini-hero-art">
         <svg viewBox="0 0 120 120" width="96" height="96" xmlns="http://www.w3.org/2000/svg">
-          <rect x="8" y="8" width="104" height="104" rx="18" fill="#0f172a" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
-          <rect x="18" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
-          <rect x="48" y="18" width="24" height="24" rx="6" fill="#38bdf8"/>
-          <rect x="78" y="18" width="24" height="24" rx="6" fill="#1e293b"/>
+          <defs>
+            <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#fb7185"/>
+            </linearGradient>
+          </defs>
+          <rect x="8" y="8" width="104" height="104" rx="22" fill="#0b1222" stroke="url(#heroGrad)" stroke-width="2.5"/>
+          <rect x="20" y="20" width="22" height="22" rx="6" fill="#38bdf8"/>
+          <rect x="49" y="20" width="22" height="22" rx="6" fill="#34d399"/>
+          <rect x="78" y="20" width="22" height="22" rx="6" fill="#fbbf24"/>
 
-          <rect x="18" y="48" width="24" height="24" rx="6" fill="#fbbf24"/>
-          <rect x="48" y="48" width="24" height="24" rx="6" fill="#34d399"/>
-          <rect x="78" y="48" width="24" height="24" rx="6" fill="#34d399"/>
+          <rect x="20" y="49" width="22" height="22" rx="6" fill="#fb7185"/>
+          <rect x="49" y="49" width="22" height="22" rx="6" fill="#ffffff" fill-opacity="0.14"/>
+          <rect x="78" y="49" width="22" height="22" rx="6" fill="#a78bfa"/>
 
-          <rect x="18" y="78" width="24" height="24" rx="6" fill="#fb7185"/>
-          <rect x="48" y="78" width="24" height="24" rx="6" fill="#fb7185"/>
-          <rect x="78" y="78" width="24" height="24" rx="6" fill="#a78bfa"/>
+          <rect x="20" y="78" width="22" height="22" rx="6" fill="#f97316"/>
+          <rect x="49" y="78" width="22" height="22" rx="6" fill="#38bdf8"/>
+          <rect x="78" y="78" width="22" height="22" rx="6" fill="#34d399"/>
         </svg>
       </div>
 
@@ -790,7 +798,7 @@
         </button>
       </div>
 
-      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.2.0</div>
+      <div id="appVersionLabel" class="app-version-tag">Sürüm v1.3.0</div>
     </div>
   </div>
 
@@ -983,25 +991,14 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.2.0';
+    const APP_VERSION = 'v1.3.0';
     const TOTAL_ADVENTURE_LEVELS = 200;
 
     // =========================================================================
-    // 0. App Icon Setup (Inline SVG Data URI)
+    // 0. App Icon Setup (No UI clutter)
     // =========================================================================
     (function setupAppIcons() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#090d16"/>
-        <rect x="64" y="64" width="114" height="114" rx="26" fill="#38bdf8"/>
-        <rect x="199" y="64" width="114" height="114" rx="26" fill="#38bdf8"/>
-        <rect x="64" y="199" width="114" height="114" rx="26" fill="#fbbf24"/>
-        <rect x="199" y="199" width="114" height="114" rx="26" fill="#34d399"/>
-        <rect x="334" y="199" width="114" height="114" rx="26" fill="#34d399"/>
-        <rect x="64" y="334" width="114" height="114" rx="26" fill="#fb7185"/>
-        <rect x="199" y="334" width="114" height="114" rx="26" fill="#fb7185"/>
-        <rect x="334" y="334" width="114" height="114" rx="26" fill="#a78bfa"/>
-      </svg>`;
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const iconUrl = './icon-192.png';
       const appleIcon = document.getElementById('apple-touch-icon');
       const favIcon = document.getElementById('favicon-icon');
       if (appleIcon) appleIcon.href = iconUrl;
@@ -1168,9 +1165,8 @@
     const STORAGE_BEST_KEY = 'block_blast_pro_best_v1';
     const STORAGE_ADV_UNLOCKED_KEY = 'block_blast_pro_adv_unlocked_v1';
 
-    // Board cell format: null OR { colorIndex: number, gem?: boolean, ice?: boolean }
     const state = {
-      mode: 'classic', // 'classic' | 'adventure'
+      mode: 'classic',
       board: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)),
       tray: [null, null, null],
       score: 0,
@@ -1186,7 +1182,7 @@
       adventure: {
         unlockedLevel: 1,
         currentLevel: 1,
-        goalType: 'score', // 'score' | 'lines' | 'gems' | 'ice'
+        goalType: 'score',
         goalTarget: 350,
         goalCurrent: 0,
         completed: false
@@ -1210,24 +1206,19 @@
       const stepInWorld = (clamped - 1) % 10;
       const rng = seededRandom(clamped * 7919 + 13);
 
-      // Rotate across 4 objective types cleanly
       const goalTypes = ['score', 'gems', 'lines', 'ice'];
       const goalType = goalTypes[(clamped - 1) % goalTypes.length];
 
       const board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
-
-      // Place pre-filled obstacle blocks depending on difficulty curve (kept playable)
       const baseObstacles = Math.min(24, 5 + Math.floor(clamped / 11) + (stepInWorld % 4) * 2);
       const coords = [];
       for (let r = 0; r < GRID_SIZE; r++) {
         for (let c = 0; c < GRID_SIZE; c++) {
-          // Leave central 2x2 open on early levels for smooth playability
           if (clamped < 25 && r >= 3 && r <= 4 && c >= 3 && c <= 4) continue;
           coords.push([r, c]);
         }
       }
 
-      // Shuffle coords deterministically
       for (let i = coords.length - 1; i > 0; i--) {
         const j = Math.floor(rng() * (i + 1));
         [coords[i], coords[j]] = [coords[j], coords[i]];
@@ -2134,7 +2125,6 @@
     // 10. Wire Up All UI Buttons & Unified Pointer Events
     // =========================================================================
     function bindAllEvents() {
-      // Start Menu Buttons
       document.getElementById('btnModeClassic').addEventListener('click', () => {
         playTone('pick');
         document.getElementById('startScreen').classList.add('hidden');
@@ -2158,7 +2148,6 @@
         document.getElementById('comingSoonModal').classList.remove('open');
       });
 
-      // Adventure Map & Victory Controls
       document.getElementById('openLevelMapBtn').addEventListener('click', () => {
         playTone('pick');
         openLevelMapModal();
@@ -2187,13 +2176,11 @@
         openLevelMapModal();
       });
 
-      // Home Button in HUD
       document.getElementById('homeBtn').addEventListener('click', () => {
         playTone('pick');
         document.getElementById('startScreen').classList.remove('hidden');
       });
 
-      // Language Toggle (Home & HUD)
       const toggleLanguage = () => {
         state.lang = state.lang === 'tr' ? 'en' : 'tr';
         applyTranslations();
@@ -2201,7 +2188,6 @@
       document.getElementById('langBtn').addEventListener('click', toggleLanguage);
       document.getElementById('startLangBtn').addEventListener('click', toggleLanguage);
 
-      // Theme Toggle (Neon / Wood)
       document.getElementById('themeBtn').addEventListener('click', () => {
         state.isWood = !state.isWood;
         document.getElementById('themeBtn').textContent = state.isWood ? '🌌' : '🪵';
@@ -2210,14 +2196,12 @@
         renderTray();
       });
 
-      // Sound Toggle
       document.getElementById('soundBtn').addEventListener('click', () => {
         state.soundOn = !state.soundOn;
         document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
         if (state.soundOn) playTone('pick');
       });
 
-      // Restart Confirmation Flow
       document.getElementById('restartBtn').addEventListener('click', () => {
         playTone('pick');
         document.getElementById('restartConfirmModal').classList.add('open');
@@ -2236,7 +2220,6 @@
         document.getElementById('restartConfirmModal').classList.remove('open');
       });
 
-      // Rewarded Ad: Reroll Tray
       document.getElementById('rerollRewardBtn').addEventListener('click', () => {
         triggerSimulatedRewardedAd(() => {
           refillTray();
@@ -2246,7 +2229,6 @@
         });
       });
 
-      // Rewarded Ad: Revive (Clear 4x4 Center without erasing gem/ice targets unfairly)
       document.getElementById('reviveRewardBtn').addEventListener('click', () => {
         triggerSimulatedRewardedAd(() => {
           document.getElementById('gameOverModal').classList.remove('open');
@@ -2273,7 +2255,6 @@
         }
       });
 
-      // Unified Pointer Events on Tray Slots
       document.querySelectorAll('.tray-slot').forEach((slotEl) => {
         const slotIndex = Number(slotEl.dataset.slot);
 
